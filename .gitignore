@@ -1,0 +1,32 @@
+# Node
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Rust / Tauri
+target/
+*.pdb
+*.dmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python scratch
+__pycache__/
+.venv/
+
+# generated shared contract copy (desktop UI)
+apps/desktop/src/vendor/

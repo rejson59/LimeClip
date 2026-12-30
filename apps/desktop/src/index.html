@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LimeClip</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="dark">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./logo.png" alt="" width="36" height="36" />
+        <span>LimeClip</span>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="home" type="button">Klipy</button>
+        <button class="nav-item" data-view="editor" type="button">Edytor</button>
+        <button class="nav-item" data-view="settings" type="button">Ustawienia</button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="rec-status">Bufor aktywny</span>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <h1 id="view-title">Klipy</h1>
+        <div class="topbar-actions">
+          <span class="hotkey-hint"><kbd>F8</kbd> zapisz klip</span>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Przełącz motyw">
+            ◐
+          </button>
+        </div>
+      </header>
+
+      <section id="view-home" class="view">
+        <div class="empty">
+          <img src="./logo.png" alt="" width="120" height="120" />
+          <h2>Jeszcze nie ma klipów</h2>
+          <p>
+            LimeClip nagrywa w tle. Zagraj coś i wciśnij <kbd>F8</kbd> — Twój
+            pierwszy klip pojawi się tutaj.
+          </p>
+        </div>
+      </section>
+
+      <section id="view-editor" class="view" hidden>
+        <div class="empty">
+          <h2>Edytor</h2>
+          <p>Wybierz klip z biblioteki, aby go przyciąć i udostępnić.</p>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view" hidden>
+        <form id="settings-form" class="settings" novalidate>
+          <label class="field">
+            <span>Długość bufora (s)</span>
+            <input id="bufferSeconds" name="bufferSeconds" type="number" min="15" max="600" value="30" />
+          </label>
+          <label class="field">
+            <span>Długość klipu (s)</span>
+            <input id="clipSeconds" name="clipSeconds" type="number" min="5" max="600" value="30" />
+          </label>
+          <label class="field">
+            <span>Klatki na sekundę</span>
+            <input id="fps" name="fps" type="number" min="30" max="144" step="1" value="60" />
+          </label>
+          <label class="field">
+            <span>Bitrate (kbps)</span>
+            <input id="bitrateKbps" name="bitrateKbps" type="number" min="2000" max="120000" step="1000" value="30000" />
+          </label>
+          <label class="field">
+            <span>Bufor</span>
+            <select id="bufferStorage" name="bufferStorage">
+              <option value="ram">RAM</option>
+              <option value="disk">Dysk</option>
+            </select>
+          </label>
+          <label class="field checkbox">
+            <input id="alwaysRecord" name="alwaysRecord" type="checkbox" checked />
+            <span>Zawsze nagrywaj w tle</span>
+          </label>
+          <p id="settings-error" class="form-error" role="alert"></p>
+          <button class="primary-btn" type="submit">Zapisz ustawienia</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

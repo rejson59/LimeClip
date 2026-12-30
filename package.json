@@ -1,0 +1,24 @@
+{
+  "name": "limeclip",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LimeClip — clip your best plays with a single key. Faster and lighter than medal.tv.",
+  "license": "SEE LICENSE IN LICENSE",
+  "workspaces": [
+    "apps/web",
+    "apps/desktop",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @limeclip/web",
+    "build:web": "npm run build --workspace @limeclip/web",
+    "start:web": "npm run start --workspace @limeclip/web",
+    "dev:desktop": "npm run tauri:dev --workspace @limeclip/desktop-ui",
+    "build:desktop": "npm run tauri:build --workspace @limeclip/desktop-ui",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

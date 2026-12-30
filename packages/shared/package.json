@@ -1,0 +1,20 @@
+{
+  "name": "@limeclip/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared types and contracts for LimeClip (desktop IPC, web API, DB).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./clip": "./src/clip.ts",
+    "./capture": "./src/capture.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
