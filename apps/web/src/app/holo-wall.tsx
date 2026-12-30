@@ -49,10 +49,15 @@ export function HologramWall({ hostSelector = ".hero" }: { hostSelector?: string
   }, [hostSelector]);
 
   const { w, h } = geo;
-  const s = h; // 45 deg
+  const s = h; // outer cut run == height -> 45 deg
   const rim = 1.5;
+  // outer: (s,0) -> (w,0) -> (w,h) -> (0,h); the diagonal is the line x + y = s
   const outer = `polygon(${s}px 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px)`;
-  const inner = `polygon(${s}px ${rim}px, ${w - rim}px ${rim}px, ${w - rim}px ${h - rim}px, ${rim}px ${h - rim}px)`;
+  // inner: every edge inset by `rim`; the diagonal stays parallel:
+  // x + y = s + rim * sqrt(2), so intersections with the inset edges are
+  // at s + rim * (sqrt(2) - 1) along the top / left edges.
+  const o = rim * (Math.SQRT2 - 1);
+  const inner = `polygon(${(s + o).toFixed(2)}px ${rim}px, ${w - rim}px ${rim}px, ${w - rim}px ${h - rim}px, ${rim}px ${h - rim}px, ${rim}px ${(s + o).toFixed(2)}px)`;
 
   return (
     <div
@@ -62,6 +67,7 @@ export function HologramWall({ hostSelector = ".hero" }: { hostSelector?: string
       aria-hidden="true"
     >
       <div className="holo-wall-rim" style={{ clipPath: outer }} />
+      <div className="holo-wall-glass" style={{ clipPath: inner }} />
       <div className="holo-wall-pattern" style={{ clipPath: inner }} />
     </div>
   );

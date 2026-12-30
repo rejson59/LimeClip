@@ -205,28 +205,45 @@ img {
 
 /* the honeycomb cells + tint: one vertical gradient, strong at the bottom,
    gone toward the top so the wall reads as a translucent hologram */
+/* the glass body: dark, blurred, inset 1.5px so the rim stays a hairline */
+.holo-wall-glass {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 7, 3, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+/* the honeycomb cells + a faint lime wash: ONE bottom-up gradient,
+   strong at the bottom, gone toward the top so the wall is see-through */
 .holo-wall-pattern {
   position: absolute;
   inset: 0;
-  background-color: rgba(155, 255, 61, 0.035);
-  background-image: var(--holo-honey);
-  background-size: var(--holo-tile-size, 30px 17.32px);
+  background-image: var(--holo-honey), linear-gradient(
+    180deg,
+    rgba(155, 255, 61, 0) 0%,
+    rgba(155, 255, 61, 0.03) 55%,
+    rgba(155, 255, 61, 0.12) 100%
+  );
+  background-size: var(--holo-tile-size, 30px 17.32px), 100% 100%;
+  background-repeat: repeat, no-repeat;
   -webkit-mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.28) 38%,
-    rgba(0, 0, 0, 0.72) 66%,
-    rgba(0, 0, 0, 1) 96%
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0.3) 42%,
+    rgba(0, 0, 0, 0.72) 74%,
+    rgba(0, 0, 0, 0.96) 100%
   );
   mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.28) 38%,
-    rgba(0, 0, 0, 0.72) 66%,
-    rgba(0, 0, 0, 1) 96%
+    rgba(0, 0, 0, 0.03) 0%,
+    rgba(0, 0, 0, 0.3) 42%,
+    rgba(0, 0, 0, 0.72) 74%,
+    rgba(0, 0, 0, 0.96) 100%
   );
+  opacity: 0.85;
 }
 
+/* the rim: the wall's own background, gradient faint top -> lime bottom */
 .holo-wall-rim {
   position: absolute;
   inset: 0;
@@ -234,7 +251,7 @@ img {
     180deg,
     rgba(155, 255, 61, 0.14) 0%,
     rgba(155, 255, 61, 0.34) 50%,
-    rgba(163, 255, 74, 0.85) 100%
+    rgba(163, 255, 74, 0.88) 100%
   );
 }
 
@@ -288,75 +305,105 @@ img {
 }
 
 /* ------------------------------------------------------------
-   hologram frames: trapezoid with ONE slanted side cut at 45 deg,
-   always "/" — the same direction as the slice cut in the logo:
-     side="right" -> bottom-right corner cut  (diagonal rises to the right)
-     side="left"  -> bottom-left corner cut   (diagonal rises to the right)
-   The horizontal run of the cut is set from the measured frame height
-   (--sk), so the angle is a true 45 deg at every size.
-   The honeycomb grid, the lime wash and the lit rim share one vertical
-   gradient: cells, tint and rim strengthen toward the bottom together.
+   hologram frames: a trapezoid with ONE side cut at 45 deg ("/",
+   the same direction as the slice cut in the logo).
+     side="right" -> bottom-right corner cut
+     side="left"  -> bottom-left corner cut
+   The cut run equals the measured frame height (--holo-h -> --sk),
+   so the angle is a true 45 deg at every size.
+
+   Composition (one coherent gradient, bottom strong -> top gone):
+     wrap   = trapezoid + 1.5px gradient rim (background)
+     frame  = inset rim, clipped trapezoid, dark glass base
+     cells  = honeycomb tile masked by the gradient
+     wash   = lime tint, same gradient
+     shine  = slow scan bar
    ------------------------------------------------------------ */
 .holo-wrap {
-  --sk: 0px;
+  --sk: var(--holo-h, 240px);
   position: relative;
-  filter: drop-shadow(0 0 16px rgba(155, 255, 61, 0.18));
+  padding: 0;
 }
 
+/* the glow lives on the unclipped parent so the trapezoid does not clip it */
+.feature-art {
+  filter: drop-shadow(0 0 22px rgba(155, 255, 61, 0.14));
+}
+
+/* trapezoid clips — always "/" (diagonal rises to the right) */
+.holo-wrap,
 .holo-frame {
-  position: relative;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--sk)), var(--sk) 100%, 0 100%);
+  /* bottom-right corner cut: diagonal from (100% - sk, 100%) to (100%, 100% - sk) */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--sk)),
+    calc(100% - var(--sk)) 100%,
+    0 100%
+  );
 }
 
+.holo-wrap--left,
 .holo-wrap--left .holo-frame {
+  /* top-left corner cut: diagonal from (sk, 0) to (0, sk) */
   clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%, 0 var(--sk));
 }
 
-/* the rim: one vertical gradient, faint trace at the top, lime glow at the bottom */
-.holo-frame::before {
-  content: "";
+/* the rim: 1.5px trapezoid background, gradient faint top -> lime bottom */
+.holo-wrap {
+  background: linear-gradient(
+    180deg,
+    rgba(155, 255, 61, 0.2) 0%,
+    rgba(155, 255, 61, 0.42) 45%,
+    rgba(163, 255, 74, 0.92) 100%
+  );
+}
+
+/* the glass body, inset by 1.5px so the rim stays a hairline */
+.holo-frame {
+  position: relative;
+  margin: 1.5px;
+  background: rgba(6, 9, 5, 0.82);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+
+/* honeycomb cells: one bottom-up gradient controls their strength */
+.holo-cells {
+  position: absolute;
+  inset: 0;
+  background-image: var(--holo-honey);
+  background-size: var(--holo-tile-size, 30px 17.32px);
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.04) 0%,
+    rgba(0, 0, 0, 0.3) 44%,
+    rgba(0, 0, 0, 0.72) 76%,
+    rgba(0, 0, 0, 0.95) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.04) 0%,
+    rgba(0, 0, 0, 0.3) 44%,
+    rgba(0, 0, 0, 0.72) 76%,
+    rgba(0, 0, 0, 0.95) 100%
+  );
+  opacity: 0.8;
+}
+
+/* lime wash: the same gradient as the cells, drawn under them */
+.holo-wash {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(155, 255, 61, 0.16) 0%,
-    rgba(155, 255, 61, 0.4) 48%,
-    rgba(163, 255, 74, 0.9) 100%
+    rgba(155, 255, 61, 0) 0%,
+    rgba(155, 255, 61, 0.035) 55%,
+    rgba(155, 255, 61, 0.11) 100%
   );
 }
 
-.holo-inner {
-  position: relative;
-  min-height: 100%;
-  margin: 1px;
-  background-color: rgba(155, 255, 61, 0.03);
-  background-image: var(--holo-honey);
-  background-size: var(--holo-tile-size, 30px 17.32px);
-  padding: clamp(20px, 2.6vw, 32px);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--sk)), var(--sk) 100%, 0 100%);
-}
-
-.holo-wrap--left .holo-inner {
-  clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%, 0 var(--sk));
-}
-
-/* the transparency veil: cells + tint fade with the same gradient */
-.holo-inner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.66) 0%,
-      rgba(0, 0, 0, 0.3) 48%,
-      rgba(155, 255, 61, 0.05) 100%
-    ),
-    radial-gradient(90% 80% at 60% 16%, rgba(0, 0, 0, 34%), transparent 72%);
-}
-
-/* a quiet scan bar, clipped to the trapezoid */
+/* slow scan bar inside the glass */
 .holo-shine {
   position: absolute;
   inset: 0;
@@ -365,20 +412,20 @@ img {
     180deg,
     transparent 0%,
     transparent 46%,
-    rgba(155, 255, 61, 0.09) 50%,
+    rgba(155, 255, 61, 0.07) 50%,
     transparent 54%,
     transparent 100%
   );
-  background-size: 100% 280%;
-  animation: scan 11s linear infinite;
+  background-size: 100% 300%;
+  animation: scan 13s linear infinite;
   mix-blend-mode: screen;
-  clip-path: inherit;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
-.holo-inner > * {
+.holo-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  padding: clamp(20px, 2.6vw, 32px);
 }
 
 .hero-grid {

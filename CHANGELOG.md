@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — poprawka hologramów: szkło zamiast zielonej tapety
+
+### Naprawiono
+- **Rant przestał wypełniać panel**: wcześniej gradient ramki (pełny prostokąt pod półprzezroczystym wnętrzem) świecił przez całą powierzchnię jak tapeta. Teraz rant to hairline 1,5 px (gradient na wrapperze, ciemne szkło w środku).
+- **Skos 45° faktycznie działa**: wielokąt `side="right"` miał zły punkt (ukośna linia przez cały panel); teraz ucinany jest tylko dolny prawy róg (`100% calc(100% - sk)` → `calc(100% - sk) 100%`), a `--sk` jest mapowane z mierzonej wysokości ramki.
+- **Jedna całość z gradientem**: plastry (`mask-image`) + zielona mgła (`wash`) + rant dzielą ten sam pionowy gradient — mocniejsze u dołu, zanikające ku górze; wnętrze to ciemne szkło (lekki blur), nie zielony prostokąt.
+- **Poświata**: `drop-shadow` przeniesiony na nieprzycinany rodzic (`.feature-art`), wcześniej `clip-path` ucinał glow.
+- Ściana w hero: wewnętrzny trapez policzony równolegle do zewnętrznego (wcięcie 1,5 px zachowuje kąt 45°).
+
 ## [Nie wydano] — hero w 100vh + ściana-hologram 45°
 
 ### Zmieniono
