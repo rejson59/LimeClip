@@ -100,7 +100,12 @@ Każda faza kończy się pomiarem przed/po i wpisem w dzienniku optymalizacji (`
 
 ## 4. Fazy budowy
 
-### Faza 0 — Fundament
+### Faza 0 — Fundament ✅ (2026-12-30)
+**Status:** zrobione i zweryfikowane — CI zielone (typecheck + testy + build strony; Rust clippy/testy na Windows), strona wdrożona na Vercel, schemat w Supabase.
+**Dostarczone:** monorepo (npm workspaces: `apps/web`, `apps/desktop`, `packages/shared`), `LICENSE` (Source-Available 1.0), `CONTRIBUTING.md`, `README.md`, `docs/` (ARCHITECTURE, PERFORMANCE, OPTIMIZATION), kontrakty TS + testy (8), UI Tauri + rdzeń Rust (settings/clip + testy), landing Next.js, migracja Supabase zaaplikowana na projekt `limeclip` (`gtiiafofwcjqmoxozvbz`, eu-central-1), projekt Vercel `limeclip` → **limeclip.vercel.app**, CI uruchamiane partiami (PR open/reopen/label + ręcznie).
+**Do zrobienia po stronie właściciela:** rotacja hasła bazy projektu `limeclip` w panelu Supabase (API nie pozwoliło zmienić hasła roli `postgres`; ustawiono losowy placeholder).
+
+
 **Cel:** repo gotowe do pracy, CI kompiluje na Windows, infrastruktura istnieje.
 - Struktura monorepo: `apps/desktop` (Tauri+Rust), `apps/web` (Vercel), `packages/shared` (typy/kontrakty), `supabase/` (migracje SQL).
 - Licencja source-available (`LICENSE`) + `CONTRIBUTING.md` (jak pomagać, czego nie wolno).
