@@ -12,7 +12,7 @@
 
 ## Co to będzie
 
-- **Zawsze włączony retro-bufor** — zapisuje ostatnie 15 s – 10 min rozgrywki; klip zapiszesz jednym klawiszem (domyślnie `F8`).
+- **Zawsze włączony retro-bufor** — zapisuje ostatnie 15 s – 10 min rozgrywki; klip zapiszesz jednym klawiszem — ustawisz go sobie, jak chcesz.
 - **Zero wpływu na grę** — przechwytywanie ekranu przez Desktop Duplication + enkoder sprzętowy (NVENC / AMF / QuickSync), bez wstrzykiwania w gry.
 - **Inteligentna automatyka** — konfiguracja dopasowuje się do sprzętu; auto-clip, wykrywanie highlightów, voice clip („lime that!”).
 - **Osobne ścieżki audio** — gra / mikrofon / Discord, z wyciszaniem w klipie bez nagrywania od nowa.

@@ -2,6 +2,13 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — redesign strony
+
+### Zmieniono
+- Landing przepisany w stylu edytorskim: produkt (mockup aplikacji) w centrum hero, duża typografia (Space Grotesk + JetBrains Mono, self-hosted), asymetryczne wiersze funkcji zamiast siatki kart, diagramy w CSS (timeline bufora, ścieżki audio, kadr 9:16).
+- Usunięto wszystkie emoji zamiast ikon; mniej tekstu, więcej konkretów.
+- Honeycomb: wyraźniejszy (jaśniejsze linie i wypełnienie plastrów), nadal tylko w jednym miejscu — za hero.
+
 ## [0.1.0] — 2026-12-30
 
 ### Dodano

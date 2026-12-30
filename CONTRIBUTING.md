@@ -34,7 +34,7 @@ Licencja (`LICENSE`) jest **source-available**, nie open source. Bez pisemnej zg
 
 ## Zasady techniczne
 
-- **Zmierzone, nie zgadywane** — zmiany wydajności popieraj pomiarem przed/po (budżet: < 150 MB RAM, 0% spadku FPS).
+- **Zmierzone, nie zgadywane** — zmiany wydajności popieraj pomiarem przed/po (budżet: < 100 MB RAM, 0% spadku FPS).
 - **Najpierw limity** — rozmiary i czasy walidujemy przed alokacją/zapisem.
 - **Płaskie kontrakty** — IPC i API projektujemy jako proste, wersjonowane schematy.
 - **Zero wstrzykiwania w gry** — LimeClip wyłącznie przechwytuje obraz ekranu (Desktop Duplication), nie dotyka procesów gier.

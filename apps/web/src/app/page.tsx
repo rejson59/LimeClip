@@ -1,86 +1,51 @@
 import Image from "next/image";
 import { Honeycomb } from "./honeycomb";
+import { AppMockup } from "./app-mockup";
 
-const DOWNLOAD_URL =
-  "https://github.com/rejson59/LimeClip/releases/latest";
 const REPO_URL = "https://github.com/rejson59/LimeClip";
+const DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
 
-const FEATURES = [
-  {
-    icon: "⏪",
-    title: "Zawsze włączony retro-bufor",
-    text: "Nagrywa w tle od 15 sekund do 10 minut rozgrywki. Nie musisz nic przewidywać — moment już jest zapisany, zanim wciśniesz klawisz.",
-  },
-  {
-    icon: "🔑",
-    title: "Jeden klawisz, gotowy klip",
-    text: "F8 (lub Twój własny klawisz) zapisuje ostatnie sekundy w mgnieniu oka. Działa w każdej grze i na pulpicie.",
-  },
-  {
-    icon: "⚡",
-    title: "Zero spadku FPS",
-    text: "Desktop Duplication + enkoder sprzętowy (NVENC / AMF / QuickSync) z automatycznym wykrywaniem. Bez wstrzykiwania w gry — bezpiecznie dla anti-cheat.",
-  },
-  {
-    icon: "🎚️",
-    title: "Osobne ścieżki audio",
-    text: "Gra, mikrofon i Discord nagrywane osobno. Wyciszysz mikrofon w konkretnym klipie bez nagrywania od nowa.",
-  },
-  {
-    icon: "🎬",
-    title: "Edytor: prosty i rozbudowany",
-    text: "Od trywialnego przycięcia po slow-mo, napisy, crop 9:16 i montaż — wszystko bez tutoriala, w kilku kliknięciach.",
-  },
-  {
-    icon: "🔗",
-    title: "Link, który działa wszędzie",
-    text: "Każdy klip dostaje link z embedem do Discorda, TikToka i X. Krótkie linki odnawiają się same, dopóki ktoś je ogląda.",
-  },
-  {
-    icon: "🤖",
-    title: "Auto-clip i AI",
-    text: "Kille, ace'y, clutchy i wygrane zapisują się same w ulubionych grach. AI podpowiada najlepsze momenty, a „lime that!” nagra klip głosem.",
-  },
-  {
-    icon: "👥",
-    title: "Feed znajomych",
-    text: "Obserwuj znajomych, oglądaj ich klipy i zobacz „clips you're in” — momenty z gier, w których sam brałeś udział.",
-  },
-  {
-    icon: "🪶",
-    title: "Lekki jak piórko",
-    text: "Naprawdę niski pobór RAM i CPU, inteligentna konfiguracja pod Twój sprzęt. Domyślnie zawsze nagrywa — chyba że wyłączysz.",
-  },
-];
+const NUMBERS = [
+  { value: "30 s", accent: "s", label: "domyślny bufor — zmienisz, jak chcesz" },
+  { value: "<100 MB", accent: "MB", label: "cel zużycia RAM w tle" },
+  { value: "144 fps", accent: "fps", label: "górny limit nagrywania" },
+  { value: "100%", accent: "100%", label: "kontroli: klawisz, źródło, jakość" },
+] as const;
 
-const STATS = [
-  { value: "< 150 MB", label: "RAM w tle (cel)" },
-  { value: "0%", label: "spadku FPS w grze" },
-  { value: "F8", label: "domyślny klawisz klipu" },
-  { value: "15 s – 10 min", label: "długość bufora" },
-];
+const STEPS = [
+  {
+    n: "01",
+    title: "Ustawiasz raz — po swojemu",
+    text: "Klawisz, źródło, jakość, ścieżki audio, miejsce zapisu. Wszystko konfigurowalne i nic nie jest narzucone.",
+  },
+  {
+    n: "02",
+    title: "LimeClip włącza się sam",
+    text: "Razem z systemem albo z grą. Bufor startuje bez pytania i nagrywa w tle — nie musisz pamiętać o żadnym przycisku.",
+  },
+  {
+    n: "03",
+    title: "Coś się dzieje? Twój klawisz",
+    text: "Wciskasz to, co sobie ustawiłeś. Ostatnie sekundy lądują jako klip gotowy do przycięcia i wysłania linkiem.",
+  },
+] as const;
 
 export default function Home() {
   return (
     <>
-      <header className="nav">
-        <div className="wrap nav-inner">
+      <header className="header">
+        <div className="wrap header-inner">
           <a className="brand" href="#top" aria-label="LimeClip — strona główna">
-            <Image
-              src="/logo.png"
-              alt=""
-              width={34}
-              height={34}
-              priority
-            />
+            <Image src="/logo.png" alt="" width={30} height={30} priority />
             <span>LimeClip</span>
           </a>
-          <nav className="nav-links" aria-label="Główna nawigacja">
-            <a href="#funkcje">Funkcje</a>
+          <nav className="header-nav" aria-label="Główna nawigacja">
             <a href="#jak-to-dziala">Jak to działa</a>
+            <a href="#funkcje">Funkcje</a>
             <a href={REPO_URL}>GitHub</a>
           </nav>
-          <div className="nav-cta">
+          <div className="header-cta">
+            <span className="header-version">v0.1.0 · WINDOWS</span>
             <a className="btn btn-primary btn-sm" href={DOWNLOAD_URL}>
               Pobierz
             </a>
@@ -89,122 +54,292 @@ export default function Home() {
       </header>
 
       <main id="top">
+        {/* ------------------------------------------------ hero */}
         <section className="hero">
-          <Honeycomb className="honeycomb" />
+          <Honeycomb className="hero-honeycomb" />
+          <div className="hero-scan" aria-hidden="true" />
           <div className="wrap hero-grid">
             <div>
-              <span className="eyebrow">● w budowie · Windows</span>
+              <span className="hero-status">
+                <i aria-hidden="true" />
+                w budowie · pierwsza beta wkrótce
+              </span>
               <h1>
-                Clip your best plays, <span className="accent">lime that!</span>
+                Nie musisz zgadywać, <em>kiedy wydarzy się Twój najlepszy moment.</em>
               </h1>
-              <p className="lead">
-                LimeClip nagrywa Twoją rozgrywkę w tle i zapisuje najlepsze
-                momenty jednym klawiszem. Szybszy, lżejszy i z większą liczbą
-                funkcji niż medal.tv — bo napisany w Rust.
+              <p className="hero-lead">
+                LimeClip nagrywa rozgrywkę w tle i trzyma ostatnie sekundy w
+                buforze. Ustawiasz wszystko raz — własny klawisz, źródło,
+                jakość — a LimeClip sam startuje, kiedy chcesz i czego
+                potrzebujesz. Klip jest gotowy, zanim zdążysz pomyśleć „szkoda,
+                że tego nie nagrałem”.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href={DOWNLOAD_URL}>
-                  ↓ Pobierz na Windows
+                  Pobierz na Windows
                 </a>
                 <a className="btn" href={REPO_URL}>
-                  Zobacz na GitHubie
+                  Kod na GitHubie
                 </a>
               </div>
               <p className="hero-note">
-                Darmowe · bez reklam · wkrótce pierwsza wersja beta
+                Darmowe · bez reklam · Windows 10/11 · napisane w Rust · Twój
+                klawisz, Twoje zasady
               </p>
             </div>
             <div className="hero-art">
-              <Image
-                className="hero-logo"
-                src="/logo.png"
-                alt="Logo LimeClip — plasterek limonki"
-                width={430}
-                height={430}
-                priority
-              />
+              <AppMockup />
             </div>
           </div>
         </section>
 
-        <section className="section" id="funkcje">
+        {/* ------------------------------------------------ numbers */}
+        <section aria-label="LimeClip w liczbach">
+          <div className="wrap numbers">
+            {NUMBERS.map((n) => (
+              <div className="number" key={n.label}>
+                <div className="number-value">
+                  {n.accent === n.value ? (
+                    <>
+                      <em>{n.value}</em>
+                    </>
+                  ) : (
+                    <>
+                      {n.value.replace(n.accent, "")}
+                      <em>{n.accent}</em>
+                    </>
+                  )}
+                </div>
+                <div className="number-label">{n.label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ------------------------------------------------ how it works */}
+        <section className="section" id="jak-to-dziala">
           <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">Wszystko, co ma medal.tv — i więcej</p>
-              <h2>Zaprojektowany, żeby być szybszy i lżejszy</h2>
-              <p>
-                Każda funkcja powstaje z myślą o zerowym wpływie na grę i
-                maksymalnej prostocie obsługi.
-              </p>
+            <div className="section-label">
+              <b>01</b> Jak to działa
             </div>
-            <div className="cards">
-              {FEATURES.map((f) => (
-                <article className="card" key={f.title}>
-                  <div className="card-icon" aria-hidden="true">
-                    {f.icon}
-                  </div>
-                  <h3>{f.title}</h3>
-                  <p>{f.text}</p>
+            <h2>
+              Raz ustawiasz. <em>Potem to po prostu działa.</em>
+            </h2>
+            <div className="steps">
+              {STEPS.map((s) => (
+                <article className="step" key={s.n}>
+                  <span className="step-num">{s.n}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="section" id="jak-to-dziala">
+        {/* ------------------------------------------------ features */}
+        <section className="section" id="funkcje">
           <div className="wrap">
-            <div className="section-head">
-              <p className="kicker">Jak to działa</p>
-              <h2>Trzy sekundy do klipu</h2>
+            <div className="section-label">
+              <b>02</b> Funkcje
             </div>
-            <div className="demo">
-              <div>
-                <div className="keycap">
-                  F8
-                  <small>clip it</small>
+            <h2>
+              Wszystko, co ma medal.tv — <em>i trochę więcej.</em>
+            </h2>
+
+            <div className="feature">
+              <div className="feature-text">
+                <h3>
+                  Nagrywa <em>cały czas.</em> Ty tylko wciskasz swój klawisz.
+                </h3>
+                <p>
+                  Bufor trzyma ostatnie sekundy rozgrywki w pamięci albo na
+                  dysku. Nie musisz przewidywać, kiedy wydarzy się coś dobrego —
+                  w momencie akcji klip jest już gotowy.
+                </p>
+                <ul className="feature-specs">
+                  <li>bufor 15 s – 10 min, domyślnie 30 s</li>
+                  <li>RAM albo dysk — wybierasz w ustawieniach</li>
+                  <li>klip zapisuje się natychmiast po wciśnięciu Twojego klawisza</li>
+                </ul>
+              </div>
+              <div className="feature-art">
+                <div className="diagram holo-frame">
+                  <div className="timeline" aria-hidden="true">
+                    <div className="timeline-rule" />
+                    <div className="timeline-buffer">
+                      <span>bufor · 30 s</span>
+                    </div>
+                    <div className="timeline-event" style={{ left: "47%" }}>
+                      <i />
+                      <span>kill</span>
+                    </div>
+                    <div
+                      className="timeline-event offset"
+                      style={{ left: "68%" }}
+                    >
+                      <i />
+                      <span>Twój klawisz</span>
+                    </div>
+                    <div
+                      className="timeline-event offset"
+                      style={{ left: "86%" }}
+                    >
+                      <i />
+                      <span>klip zapisany</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <p>
-                <strong>1.</strong> Uruchamiasz LimeClip — bufor już nagrywa.{" "}
-                <strong>2.</strong> Grasz jak zwykle, a LimeClip siedzi cicho w
-                tle. <strong>3.</strong> Coś się dzieje? Wciskasz{" "}
-                <strong>F8</strong> — ostatnie sekundy lądują jako klip, gotowy
-                do przycięcia i wysłania linkiem.
-              </p>
             </div>
-          </div>
-        </section>
 
-        <section className="section">
-          <div className="wrap">
-            <div className="stats">
-              {STATS.map((s) => (
-                <div className="stat" key={s.label}>
-                  <div className="stat-value">{s.value}</div>
-                  <div className="stat-label">{s.label}</div>
+            <div className="feature flip">
+              <div className="feature-text">
+                <h3>
+                  Gra, mikrofon i Discord na <em>osobnych ścieżkach.</em>
+                </h3>
+                <p>
+                  Każda ścieżka nagrywa się niezależnie. Po fakcie wyciszysz
+                  mikrofon albo rozmowę w jednym klipie — bez nagrywania
+                  wszystkiego od nowa.
+                </p>
+                <ul className="feature-specs">
+                  <li>trzy niezależne ścieżki audio</li>
+                  <li>wyciszanie i miksowanie per klip</li>
+                  <li>ustawienia głośności dla każdej ścieżki</li>
+                </ul>
+              </div>
+              <div className="feature-art">
+                <div className="diagram holo-frame" aria-hidden="true">
+                  <div className="tracks">
+                    <div className="track t-game">
+                      <span className="track-name">Gra</span>
+                      <span className="track-bars" />
+                      <span className="track-state">on</span>
+                    </div>
+                    <div className="track t-mic muted">
+                      <span className="track-name">Mikrofon</span>
+                      <span className="track-bars" />
+                      <span className="track-state">muted</span>
+                    </div>
+                    <div className="track t-chat">
+                      <span className="track-name">Discord</span>
+                      <span className="track-bars" />
+                      <span className="track-state">on</span>
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </div>
+            </div>
+
+            <div className="feature">
+              <div className="feature-text">
+                <h3>
+                  Edytor, w którym <em>nie ma czego szukać.</em>
+                </h3>
+                <p>
+                  Przycięcie i wysłanie klipu zajmuje kilka kliknięć. Kiedy
+                  chcesz więcej — slow-mo, napisy, muzyka, montaż i kadr 9:16
+                  pod TikToka są o jeden zakładkę dalej.
+                </p>
+                <ul className="feature-specs">
+                  <li>trim i eksport MP4 bez watermarku</li>
+                  <li>kadr 9:16 / 1:1 / 16:9 jednym kliknięciem</li>
+                  <li>link do klipu z embedem do Discorda</li>
+                </ul>
+              </div>
+              <div className="feature-art">
+                <div className="diagram holo-frame">
+                  <div className="crop" aria-hidden="true">
+                    <div className="crop-wide">
+                      <span className="crop-caption">16:9 · źródło</span>
+                      <div className="crop-tall">
+                        <span>9:16</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="feature flip">
+              <div className="feature-text">
+                <h3>
+                  Lżejszy niż myślisz. <em>Naprawdę.</em>
+                </h3>
+                <p>
+                  Obraz trafia wprost z GPU do enkodera sprzętowego (NVENC, AMF
+                  albo QuickSync), a LimeClip siedzi cicho w tle. Celujemy w
+                  zużycie niższe niż medal.tv — i mierzymy to, zamiast
+                  obiecywać.
+                </p>
+                <ul className="feature-specs">
+                  <li>cel: poniżej 100 MB RAM w tle (medal.tv: 100–400 MB)</li>
+                  <li>cel: 0% spadku FPS — mierzone, nie obiecywane</li>
+                  <li>przechwytywanie obrazu ekranu, bez dotykania procesów gier</li>
+                </ul>
+              </div>
+              <div className="feature-art">
+                <div className="diagram holo-frame" aria-hidden="true">
+                  <div className="tracks">
+                    <div className="track t-game">
+                      <span className="track-name">GPU →</span>
+                      <span className="track-bars" />
+                      <span className="track-state">NVENC</span>
+                    </div>
+                    <div className="track t-chat">
+                      <span className="track-name">Fallback</span>
+                      <span className="track-bars" />
+                      <span className="track-state">x264</span>
+                    </div>
+                    <div className="track t-mic muted">
+                      <span className="track-name">RAM</span>
+                      <span className="track-bars" />
+                      <span className="track-state">&lt;100 MB</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="section">
+        {/* ------------------------------------------------ statement */}
+        <section className="statement">
           <div className="wrap">
-            <div className="cta-band">
-              <h2>Twoje najlepsze akcje już się dzieją.</h2>
-              <p>
-                Niech LimeClip je zapisze. Pobierz aplikację i miej każdy klip
-                pod jednym klawiszem.
-              </p>
+            <p>
+              Świetne zagrania nie czekają, aż włączysz nagrywanie.{" "}
+              <em>LimeClip już je ma.</em>
+            </p>
+            <span className="mono">
+              auto-clip · AI highlighty · „lime that!” · feed znajomych — w
+              kolejnych fazach
+            </span>
+          </div>
+        </section>
+
+        {/* ------------------------------------------------ cta */}
+        <section className="cta">
+          <div className="wrap">
+            <h2>
+              Zainstaluj. Ustaw raz. <em>Wciśnij swój klawisz.</em>
+            </h2>
+            <div className="cta-row">
               <a className="btn btn-primary" href={DOWNLOAD_URL}>
-                ↓ Pobierz LimeClip
+                Pobierz LimeClip
+              </a>
+              <a className="btn" href={REPO_URL}>
+                Zobacz, jak powstaje
               </a>
             </div>
+            <p className="cta-note">
+              Pierwsza beta pojawi się w GitHub Releases — obserwuj repozytorium.
+            </p>
           </div>
         </section>
       </main>
 
-      <footer>
+      <footer className="footer">
         <div className="wrap footer-inner">
           <span>© 2026 LimeClip · made with 💚 and Rust</span>
           <span>

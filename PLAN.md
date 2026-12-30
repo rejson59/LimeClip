@@ -15,7 +15,7 @@ Plan jest zbudowany na umiejętnościach (skills) z repozytorium [morluto/rea](h
 | Licencja | Publiczne repo, licencja source-available: instalacja/używanie/współpraca dozwolone, kopiowanie i używanie we własnych projektach zabronione |
 | Capture | Wszystko, co użytkownik zechce: gra / okno / monitor; domyślnie monitor z fokusem |
 | Nagrywanie | Zawsze włączone w tle (opt-out), retro-buffer jak Medal lub większy |
-| Hotkey | W pełni konfigurowalny (domyślnie F8 jak Medal) |
+| Hotkey | W pełni konfigurowalny przez użytkownika (żaden klawisz nie jest narzucony) |
 | Jakość | Inteligentna auto-konfiguracja pod sprzęt; ręczne ustawienia dostępne |
 | Enkodery | Auto-detect: NVENC / AMF / QuickSync / CPU fallback |
 | Audio | Osobne ścieżki: gra / mikrofon / Discord; wyciszanie w klipie bez re-nagrywania |
@@ -87,7 +87,7 @@ Zgodnie z `rea-analysis-optimization`: najpierw pomiar, potem poprawka, potem po
 
 | Metryka | Cel | Medal (punkt odniesienia) |
 |---|---|---|
-| RAM w tle | **< 150 MB** | 100–400 MB |
+| RAM w tle | **< 100 MB** | 100–400 MB |
 | Spadek FPS w grze | **0%** (mierzony harnessem benchmarkowym) | „nie powinno” |
 | Start aplikacji | < 1 s do gotowości | — |
 | Czas zapisania klipu (hotkey → plik) | < 500 ms | — |
@@ -123,17 +123,17 @@ Każda faza kończy się pomiarem przed/po i wpisem w dzienniku optymalizacji (`
 - Inteligentna auto-konfiguracja: rozdzielczość = natywna monitora, FPS ≤ natywnego, bitrate adaptacyjny; profil „lekki” na słabym sprzęcie.
 - Wybór źródła: monitor z fokusem (domyślnie) / konkretny monitor / okno / gra fullscreen.
 - **REA:** `rea-analysis-optimization` — harness benchmarkowy (syntetyczna scena + licznik FPS), pomiar przed/po każdej zmianie; `rea-artifact-format` — format pliku klipu z limitami i polami nazwanymi na podstawie próbek.
-- **Akceptacja:** 10 minut nagrywania przy 0% spadku FPS w teście; RAM < 150 MB; działa na NVIDIA/AMD/Intel (lub fallback CPU).
+- **Akceptacja:** 10 minut nagrywania przy 0% spadku FPS w teście; RAM < 100 MB; działa na NVIDIA/AMD/Intel (lub fallback CPU).
 
 ### Faza 2 — Retro-buffer, hotkey, zawsze-nagrywanie
 **Cel:** „najlepsze momenty jednym klawiszem”.
 - Ring buffer (RAM lub dysk — wybór automatyczny wg sprzętu): 15 s – 10 min, konfigurowalne.
-- Hotkey F8 (domyślny, konfigurowalny) → zapis klipu z bufora w < 500 ms.
+- Hotkey w pełni konfigurowalny (użytkownik ustawia własny) → zapis klipu z bufora w < 500 ms.
 - Zawsze-nagrywanie w tle (opt-out w ustawieniach).
-- Screenshot hotkey; long recording + bookmarki (F8 w trybie sesji = bookmark).
+- Screenshot hotkey; long recording + bookmarki (klawisz klipu w trybie sesji = bookmark).
 - Powiadomienie „klip zapisany” (toast, nie przerywa gry).
 - **REA:** `rea-analysis-optimization` — pomiar opóźnienia hotkey→plik; `rea-tool-design` — kontrakt `save_clip` z semantyką Evidence (źródło, czas, encoder, długość).
-- **Akceptacja:** F8 w grze zapisuje ostatnie N sekund; bufor nie rośnie bez limitu; screenshot działa.
+- **Akceptacja:** ustawiony przez użytkownika klawisz zapisuje ostatnie N sekund; bufor nie rośnie bez limitu; screenshot działa.
 
 ### Faza 3 — Audio (osobne ścieżki)
 **Cel:** jak Medal — gra / mikrofon / Discord osobno.
