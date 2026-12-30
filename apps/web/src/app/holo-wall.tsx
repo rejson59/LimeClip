@@ -33,12 +33,18 @@ export function HologramWall({ hostSelector = ".hero" }: { hostSelector?: string
 
     const sync = () => {
       const hostH = host.getBoundingClientRect().height;
-      const cssW = parseFloat(getComputedStyle(el).width) || MAX_W;
-      const w = Math.min(cssW, MAX_W);
+      const cs = getComputedStyle(el);
+      // --run: how far the wall keeps going past the screen edge
+      // (clamp(40px, 6vw, 96px) — resolved here in px)
+      const run = Math.min(96, Math.max(40, window.innerWidth * 0.06));
+      const cssW = parseFloat(cs.width) || MAX_W + run;
+      const w = Math.min(cssW, MAX_W + run);
+      // visible width (the part past the edge is never seen)
+      const visible = Math.max(240, w - run);
       // A 45 deg cut needs cut length == wall height. Keep the flat top
-      // edge at least ~40% of the width so the wall reads as a tab, not a
-      // thin wedge, and never let it exceed the hero height.
-      const h = Math.min(Math.round(hostH * 0.92), Math.round(w * 0.6));
+      // edge at least ~40% of the visible width so the wall reads as a
+      // tab, not a thin wedge, and never let it exceed the hero height.
+      const h = Math.min(Math.round(hostH * 0.92), Math.round(visible * 0.6));
       setGeo((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
     };
 
