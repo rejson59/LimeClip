@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — hologramy z plastrami miodu
+
+### Zmieniono
+- Każdy diagram funkcji (4×) to teraz **hologram-trapez z jednym ukośnym bokiem** i teksturą plastrów miodu w środku (ten sam generator małych sześciokątów co w hero, jako kafelek SVG `background-image`).
+- Naprzemienne ukośne boki (lewy/prawy) dopasowane do lustrzanego układu wierszy funkcji; każdy hologram ma świecący rant, winietę i przesuwający się pasek skanowania.
+
 ## [Nie wydano] — redesign strony
 
 ### Zmieniono
