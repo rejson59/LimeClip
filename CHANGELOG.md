@@ -2,6 +2,22 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — hologramowa oprawa paneli
+
+### Dodano
+- **Emisyjny rant** paneli: hairline w gradiencie od bladego szczytu do gorącej limonki u dołu (zamiast płaskiej linii).
+- **Poświata (`.holo-glow`)**: statyczna, rozmyta kopia sylwetki panelu za nim (`blur(26px)` na wrapperze + `clip-path` na dziecku), więc światło rozlewa się poza trapez. Osobny, statyczny element — nie filtr na animowanym poddrzewie, więc nie przelicza się co klatkę.
+- **Krawędź projektora (`.holo-edge`)**: świetlista linia dokładnie na cięciu 45° (kwadrat o boku `--cut` z gradientem `to bottom right` = jego przeciwprzekątna), z pulsem i gorącym punktem przy wejściu w panel.
+- **Linie skanowania (`.holo-raster`)** + delikatne migotanie (`holo-flicker`), inne natężenie u góry i u dołu.
+- **Takty danych (`.holo-ticks`)** wzdłuż dolnej krawędzi — drobny „emitowany" detal.
+- **Podświetlenie od dołu** wewnątrz szkła (`.holo-frame::after`): `inset 0 -38px 44px -28px`.
+- Ta sama oprawa dla **ściany w hero** (`.holo-wall-glow`, `.holo-wall-raster`).
+
+### Wydajność
+- Usunięty `backdrop-filter` z paneli i ściany (był na 4+1 elementach, a szkło i tak jest kryjące w 86%).
+- Poświata jest statyczna i rozmyta raz; animacje są wyłącznie na tle (`opacity`), bez filtrów na animowanych warstwach.
+- `prefers-reduced-motion` zatrzymuje też raster i puls krawędzi.
+
 ## [Nie wydano] — hologramy wychodzą zza krawędzi ekranu
 
 ### Naprawiono
