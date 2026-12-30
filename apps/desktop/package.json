@@ -9,7 +9,7 @@
     "build": "node scripts/copy-shared.mjs",
     "tauri:dev": "npm run build && tauri dev",
     "tauri:build": "npm run build && tauri build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node scripts/copy-shared.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@limeclip/shared": "*"
