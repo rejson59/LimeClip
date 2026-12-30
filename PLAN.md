@@ -16,6 +16,7 @@ Plan jest zbudowany na umiejętnościach (skills) z repozytorium [morluto/rea](h
 | Capture | Wszystko, co użytkownik zechce: gra / okno / monitor; domyślnie monitor z fokusem |
 | Nagrywanie | Zawsze włączone w tle (opt-out), retro-buffer jak Medal lub większy |
 | Hotkey | W pełni konfigurowalny przez użytkownika (żaden klawisz nie jest narzucony) |
+| Ton strony i komunikacji | Bez porównań „jak Medal” w warstwie copy; bez wzmianek o anti-cheat (to oczywiste, nie argument) |
 | Jakość | Inteligentna auto-konfiguracja pod sprzęt; ręczne ustawienia dostępne |
 | Enkodery | Auto-detect: NVENC / AMF / QuickSync / CPU fallback |
 | Audio | Osobne ścieżki: gra / mikrofon / Discord; wyciszanie w klipie bez re-nagrywania |
