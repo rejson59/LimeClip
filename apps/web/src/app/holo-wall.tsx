@@ -72,9 +72,13 @@ export function HologramWall({ hostSelector = ".hero" }: { hostSelector?: string
       style={{ height: h }}
       aria-hidden="true"
     >
+      <div className="holo-wall-glow" aria-hidden="true">
+        <i style={{ clipPath: outer }} />
+      </div>
       <div className="holo-wall-rim" style={{ clipPath: outer }} />
       <div className="holo-wall-glass" style={{ clipPath: inner }} />
       <div className="holo-wall-pattern" style={{ clipPath: inner }} />
+      <div className="holo-wall-raster" style={{ clipPath: inner }} />
     </div>
   );
 }

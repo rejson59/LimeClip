@@ -13,13 +13,21 @@ type Side = "left" | "right";
  *   side="left"   mirrored: straight side = left screen edge,
  *                 45 deg cut on the INNER (right) corner, same "/" slant
  *
- * Geometry (CSS, clip-path):
- *   right -> polygon(cut 0, 100% 0, 100% 100%, 0 100%, 0 cut)
- *   left  -> polygon(0 0, 100% 0, 100% calc(100% - cut), calc(100% - cut) 100%, 0 100%)
- * where `cut` is the horizontal run of the chamfer. A 45 deg chamfer needs
- * the same run on both axes, so `cut` is derived from the measured height:
- * cut = min(height, 45% of width, 240px) — a true 45 deg that spans the
- * panel height when it is wide (the "wall" look, same as the hero).
+ * Structure (outer -> inner):
+ *   .holo-shell   layout box + all holo variables, NOT clipped
+ *   .holo-glow    static blurred copy of the panel silhouette, behind it
+ *   .holo-edge    emissive hairline along the 45 deg cut
+ *   .holo-wrap    clipped trapezoid + glowing rim (gradient background)
+ *   .holo-frame   1.5px inset, dark glass, same trapezoid clip
+ *   .holo-cells   honeycomb tile, masked bottom-up (strong at the bottom)
+ *   .holo-wash    lime tint + bottom-outer corner glow
+ *   .holo-raster  horizontal scanlines + slow flicker
+ *   .holo-ticks   data ticks along the bottom edge
+ *   .holo-shine   slow scan bar sweeping down
+ *   .holo-content diagram
+ *
+ * `cut` is the chamfer run, measured in JS:
+ *   cut = min(height, 45% of width, 240px)  -> always a true 45 deg.
  */
 export function HoloFrame({
   side = "right",
@@ -28,13 +36,15 @@ export function HoloFrame({
   side?: Side;
   children: ReactNode;
 }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const shell = shellRef.current;
     const wrap = wrapRef.current;
     const frame = frameRef.current;
-    if (!wrap || !frame) return;
+    if (!shell || !wrap || !frame) return;
 
     let raf = 0;
     let last = 0;
@@ -47,7 +57,7 @@ export function HoloFrame({
       // the ResizeObserver from oscillating
       if (Math.abs(cut - last) < 2) return;
       last = cut;
-      wrap.style.setProperty("--holo-cut", `${cut}px`);
+      shell.style.setProperty("--holo-cut", `${cut}px`);
     };
     const schedule = () => {
       cancelAnimationFrame(raf);
@@ -67,12 +77,24 @@ export function HoloFrame({
   const style = { "--holo-cut": "120px" } as CSSProperties;
 
   return (
-    <div ref={wrapRef} className={`holo-wrap holo-wrap--${side}`} style={style}>
-      <div ref={frameRef} className="holo-frame">
-        <span className="holo-cells" aria-hidden="true" />
-        <span className="holo-wash" aria-hidden="true" />
-        <span className="holo-shine" aria-hidden="true" />
-        <div className="holo-content">{children}</div>
+    <div
+      ref={shellRef}
+      className={`holo-shell holo-shell--${side}`}
+      style={style}
+    >
+      <span className="holo-glow" aria-hidden="true">
+        <i />
+      </span>
+      <span className="holo-edge" aria-hidden="true" />
+      <div ref={wrapRef} className={`holo-wrap holo-wrap--${side}`}>
+        <div ref={frameRef} className="holo-frame">
+          <span className="holo-cells" aria-hidden="true" />
+          <span className="holo-wash" aria-hidden="true" />
+          <span className="holo-raster" aria-hidden="true" />
+          <span className="holo-ticks" aria-hidden="true" />
+          <span className="holo-shine" aria-hidden="true" />
+          <div className="holo-content">{children}</div>
+        </div>
       </div>
     </div>
   );
