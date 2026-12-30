@@ -1,0 +1,63 @@
+name: CI
+
+# Batching rule (agreed with the owner): CI is time-consuming, so it does NOT
+# run on every push. It runs:
+#   - manually (workflow_dispatch) after a phase is finished, before merging
+#   - on pull requests targeting main
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-and-shared:
+    name: TypeScript · typecheck · tests · web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck (shared + web + desktop UI)
+        run: npm run typecheck
+
+      - name: Unit tests (shared contracts)
+        run: npm run test
+
+      - name: Build landing page
+        run: npm run build:web
+
+  desktop-rust:
+    name: Rust core · clippy · tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - name: Clippy (warnings are errors)
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Rust unit tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test
+
+      - name: Compile check (desktop app, Tauri API)
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --all-targets
