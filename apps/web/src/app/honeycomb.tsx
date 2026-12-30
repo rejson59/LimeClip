@@ -1,39 +1,77 @@
 /**
- * Honeycomb hologram: SMALL single-line hexagons on a proper flat-top lattice,
- * with a few lit cells for the sci-fi glass effect. Geometry is computed here
- * so the tiling is exact. Rendered in ONE place only (hero).
+ * Honeycomb generators.
+ *
+ *  - `Honeycomb`  — big hologram mesh in the hero (small single-line hexagons).
+ *  - `HONEY_TILE_URI` — the same lattice as a tiny seamless SVG tile, used as
+ *    the texture inside every `HoloFrame`.
+ *
+ * Geometry is computed here so the tiling is exact (flat-top hexagons).
  */
-const R = 17; // circumradius of one hexagon (small cells)
-const TILE_W = 3 * R; // 51
-const TILE_H = Math.sqrt(3) * R; // ~29.44
 
-function hexPoints(cx: number, cy: number): string {
+type Cell = { cx: number; cy: number; lit: 0 | 1 | 2 };
+
+function buildCells(r: number): Cell[] {
+  const tileH = Math.sqrt(3) * r;
+  const out: Cell[] = [];
+  for (let ix = -1; ix <= 2; ix += 1) {
+    for (let iy = -1; iy <= 3; iy += 1) {
+      const cx = ix * 1.5 * r;
+      const cy = iy * tileH + (Math.abs(ix) % 2 === 1 ? tileH / 2 : 0);
+      const lit = (((ix * 7 + iy * 13) % 11) + 11) % 11;
+      out.push({ cx, cy, lit: lit < 2 ? 2 : lit < 5 ? 1 : 0 });
+    }
+  }
+  return out;
+}
+
+function hexPoints(cx: number, cy: number, r: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 6; i += 1) {
-    const angle = (Math.PI / 3) * i; // flat-top: vertex at 0 deg (right)
+    const angle = (Math.PI / 3) * i;
     pts.push(
-      `${(cx + R * Math.cos(angle)).toFixed(2)},${(cy + R * Math.sin(angle)).toFixed(2)}`,
+      `${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`,
     );
   }
   return pts.join(" ");
 }
 
-type Cell = { cx: number; cy: number; lit: 0 | 1 | 2 };
+/* ------------------------------------------------------------------ */
+/* Seamless tile for the hologram texture (one small cell, r = 10)     */
+/* ------------------------------------------------------------------ */
+function honeyTileSvg(): string {
+  const r = 10;
+  const tileW = 3 * r; // 30
+  const tileH = Math.sqrt(3) * r; // 17.32
+  const cells = buildCells(r);
+  const polys = cells
+    .map((c) => {
+      const fill =
+        c.lit === 2
+          ? "rgba(155,255,61,0.16)"
+          : c.lit === 1
+            ? "rgba(155,255,61,0.06)"
+            : "none";
+      const op = c.lit === 2 ? 0.75 : 0.4;
+      return `<polygon points="${hexPoints(c.cx, c.cy, r)}" fill="${fill}" stroke="#9bff3d" stroke-opacity="${op}" stroke-width="0.9"/>`;
+    })
+    .join("");
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${tileH.toFixed(2)}" viewBox="0 0 ${tileW} ${tileH.toFixed(2)}">` +
+    `<defs><clipPath id="c"><rect width="${tileW}" height="${tileH.toFixed(2)}"/></clipPath></defs>` +
+    `<g clip-path="url(#c)">${polys}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
 
-// Lattice: columns every 1.5R, rows every TILE_H, odd columns offset by TILE_H/2.
-// Draw a margin of cells so cells crossing the tile edge are complete.
-const CELLS: Cell[] = (() => {
-  const out: Cell[] = [];
-  for (let ix = -1; ix <= 2; ix += 1) {
-    for (let iy = -1; iy <= 3; iy += 1) {
-      const cx = ix * 1.5 * R;
-      const cy = iy * TILE_H + (Math.abs(ix) % 2 === 1 ? TILE_H / 2 : 0);
-      const lit = ((ix * 7 + iy * 13) % 11 + 11) % 11;
-      out.push({ cx, cy, lit: lit < 2 ? 2 : lit < 5 ? 1 : 0 });
-    }
-  }
-  return out;
-})();
+/** CSS `url(...)` of the seamless honeycomb texture (single small cells). */
+export const HONEY_TILE_URI = honeyTileSvg();
+
+/* ------------------------------------------------------------------ */
+/* Hero hologram                                                        */
+/* ------------------------------------------------------------------ */
+const R = 17;
+const TILE_W = 3 * R;
+const TILE_H = Math.sqrt(3) * R;
+const CELLS = buildCells(R);
 
 export function Honeycomb({ className }: { className?: string }) {
   return (
@@ -56,7 +94,7 @@ export function Honeycomb({ className }: { className?: string }) {
           {CELLS.map((c, i) => (
             <polygon
               key={i}
-              points={hexPoints(c.cx, c.cy)}
+              points={hexPoints(c.cx, c.cy, R)}
               fill={
                 c.lit === 2
                   ? "rgba(155,255,61,0.14)"

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Honeycomb } from "./honeycomb";
 import { AppMockup } from "./app-mockup";
+import { HoloFrame } from "./holo-frame";
 
 const REPO_URL = "https://github.com/rejson59/LimeClip";
 const DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
@@ -164,7 +165,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram holo-frame">
+                <HoloFrame side="right">
                   <div className="timeline" aria-hidden="true">
                     <div className="timeline-rule" />
                     <div className="timeline-buffer">
@@ -189,7 +190,7 @@ export default function Home() {
                       <span>klip zapisany</span>
                     </div>
                   </div>
-                </div>
+                </HoloFrame>
               </div>
             </div>
 
@@ -210,8 +211,8 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram holo-frame" aria-hidden="true">
-                  <div className="tracks">
+                <HoloFrame side="left">
+                  <div className="tracks" aria-hidden="true">
                     <div className="track t-game">
                       <span className="track-name">Gra</span>
                       <span className="track-bars" />
@@ -228,7 +229,7 @@ export default function Home() {
                       <span className="track-state">on</span>
                     </div>
                   </div>
-                </div>
+                </HoloFrame>
               </div>
             </div>
 
@@ -249,7 +250,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram holo-frame">
+                <HoloFrame side="right">
                   <div className="crop" aria-hidden="true">
                     <div className="crop-wide">
                       <span className="crop-caption">16:9 · źródło</span>
@@ -258,7 +259,7 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </HoloFrame>
               </div>
             </div>
 
@@ -280,8 +281,8 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram holo-frame" aria-hidden="true">
-                  <div className="tracks">
+                <HoloFrame side="left">
+                  <div className="tracks" aria-hidden="true">
                     <div className="track t-game">
                       <span className="track-name">GPU →</span>
                       <span className="track-bars" />
@@ -298,7 +299,7 @@ export default function Home() {
                       <span className="track-state">&lt;100 MB</span>
                     </div>
                   </div>
-                </div>
+                </HoloFrame>
               </div>
             </div>
           </div>

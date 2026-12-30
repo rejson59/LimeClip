@@ -244,50 +244,103 @@ img {
   mix-blend-mode: screen;
 }
 
-/* holographic frame for diagrams: hex corners, glow, lit border */
-.holo-frame {
+/* ------------------------------------------------------------
+   hologram frames: trapezoid with ONE slanted side + honeycomb
+   texture inside (the ::before layer is the slanted rim + glow,
+   the inner layer is clipped to the same polygon)
+   ------------------------------------------------------------ */
+.holo-wrap {
+  --sk: 56px;
+  --rim: 1px;
   position: relative;
-  border-color: rgba(155, 255, 61, 0.42);
-  background:
-    linear-gradient(180deg, rgba(155, 255, 61, 0.07), transparent 38%),
-    repeating-linear-gradient(
-      180deg,
-      rgba(155, 255, 61, 0.03) 0 1px,
-      transparent 1px 5px
-    ),
-    var(--panel);
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px),
-    calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
-  box-shadow:
-    0 0 0 1px rgba(155, 255, 61, 0.16),
-    0 0 44px -10px rgba(155, 255, 61, 0.35),
-    inset 0 0 34px -18px rgba(155, 255, 61, 0.55);
+  padding: var(--rim);
+  isolation: isolate;
 }
 
-.holo-frame::before,
-.holo-frame::after {
-  content: "";
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  border: 1.5px solid var(--lime);
-  pointer-events: none;
+.holo-wrap--right {
+  clip-path: polygon(0 0, calc(100% - var(--sk)) 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 26px rgba(155, 255, 61, 0.22));
+}
+
+.holo-wrap--left {
+  clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0 26px rgba(155, 255, 61, 0.22));
+}
+
+.holo-frame {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - var(--sk)) 0, 100% 100%, 0 100%);
+}
+
+.holo-wrap--left .holo-frame {
+  clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .holo-frame::before {
-  top: 9px;
-  left: 12px;
-  border-right: none;
-  border-bottom: none;
-  border-radius: 2px 0 0 0;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(185, 255, 110, 0.95),
+    rgba(155, 255, 61, 0.45) 55%,
+    rgba(111, 191, 37, 0.6)
+  );
 }
 
-.holo-frame::after {
-  bottom: 9px;
-  right: 12px;
-  border-left: none;
-  border-top: none;
-  border-radius: 0 0 2px 0;
+.holo-inner {
+  position: relative;
+  min-height: 100%;
+  background-color: #070b05;
+  background-repeat: repeat;
+  background-size: 30px 17.32px;
+  padding: clamp(20px, 2.6vw, 32px);
+  clip-path: polygon(0 0, calc(100% - var(--sk)) 0, 100% 100%, 0 100%);
+}
+
+.holo-wrap--left .holo-inner {
+  clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* holographic veil: dims the texture toward the edges, lights the middle */
+.holo-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(95% 85% at 46% 40%, rgba(7, 11, 5, 0.18) 0%, rgba(7, 11, 5, 0.78) 75%),
+    linear-gradient(180deg, rgba(155, 255, 61, 0.09), transparent 42%);
+}
+
+/* drifting scan bar inside the hologram */
+.holo-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 44%,
+    rgba(155, 255, 61, 0.12) 50%,
+    transparent 56%,
+    transparent 100%
+  );
+  background-size: 100% 260%;
+  animation: scan 9s linear infinite;
+  mix-blend-mode: screen;
+  clip-path: inherit;
+}
+
+.holo-inner > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .holo-wrap {
+    --sk: 34px;
+  }
 }
 
 .hero-grid {
@@ -831,10 +884,7 @@ h2 em {
 
 /* ---- audio diagram ---- */
 .diagram {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
-  padding: clamp(18px, 2.4vw, 28px);
+  padding: 0;
 }
 
 .tracks {
@@ -1180,7 +1230,8 @@ h2 em {
 @media (prefers-reduced-motion: reduce) {
   .app-rec i,
   .hero-scan,
-  .app-scan {
+  .app-scan,
+  .holo-shine {
     animation: none;
   }
   html {
