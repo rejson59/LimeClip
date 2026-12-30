@@ -1,7 +1,11 @@
 import Image from "next/image";
-import { Honeycomb } from "./honeycomb";
+import type { CSSProperties } from "react";
+import { HONEY_TILE_URI } from "./honeycomb";
 import { AppMockup } from "./app-mockup";
+import { HologramWall } from "./holo-wall";
 import { HoloFrame } from "./holo-frame";
+
+const HOLO_VARS = { "--holo-honey": HONEY_TILE_URI } as CSSProperties;
 
 const REPO_URL = "https://github.com/rejson59/LimeClip";
 const DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
@@ -33,7 +37,7 @@ const STEPS = [
 
 export default function Home() {
   return (
-    <>
+    <div style={HOLO_VARS}>
       <header className="header">
         <div className="wrap header-inner">
           <a className="brand" href="#top" aria-label="LimeClip — strona główna">
@@ -57,7 +61,7 @@ export default function Home() {
       <main id="top">
         {/* ------------------------------------------------ hero */}
         <section className="hero">
-          <Honeycomb className="hero-honeycomb" />
+          <HologramWall />
           <div className="hero-scan" aria-hidden="true" />
           <div className="wrap hero-grid">
             <div>
@@ -349,6 +353,6 @@ export default function Home() {
           </span>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
