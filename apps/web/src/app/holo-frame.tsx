@@ -5,19 +5,21 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 type Side = "left" | "right";
 
 /**
- * Hologram frame: trapezoid whose ONLY slanted side is cut at 45 degrees
- * ("/" like the slice cut in the logo), with a translucent honeycomb
- * texture that fades from bottom (strong) to top (invisible).
+ * Hologram panel: a tab sliding out from behind the screen edge.
  *
- * The cut length must equal the frame height to stay a true 45 deg, so the
- * height is measured and published as `--holo-h` (mapped to `--sk` in CSS).
+ *   side="right"  panel sits on the right, text on the left
+ *                 straight side = right screen edge (bleeds past it),
+ *                 45 deg cut on the INNER (left) corner, "/" like the logo
+ *   side="left"   mirrored: straight side = left screen edge,
+ *                 45 deg cut on the INNER (right) corner, same "/" slant
  *
- * Layers (outer -> inner):
- *   .holo-wrap   clipped trapezoid + thin gradient rim (background)
- *   .holo-frame  inset 1.5px, clipped trapezoid, dark glass base
- *   .holo-cells  honeycomb tile, masked by the bottom-up gradient
- *   .holo-wash   lime tint, same gradient as the cells and the rim
- *   .holo-shine  slow scan bar
+ * Geometry (CSS, clip-path):
+ *   right -> polygon(cut 0, 100% 0, 100% 100%, 0 100%, 0 cut)
+ *   left  -> polygon(0 0, 100% 0, 100% calc(100% - cut), calc(100% - cut) 100%, 0 100%)
+ * where `cut` is the horizontal run of the chamfer. A 45 deg chamfer needs
+ * the same run on both axes, so `cut` is derived from the measured height:
+ * cut = min(height, 45% of width, 240px) — a true 45 deg that spans the
+ * panel height when it is wide (the "wall" look, same as the hero).
  */
 export function HoloFrame({
   side = "right",
@@ -34,18 +36,35 @@ export function HoloFrame({
     const frame = frameRef.current;
     if (!wrap || !frame) return;
 
+    let raf = 0;
+    let last = 0;
     const sync = () => {
       const h = frame.getBoundingClientRect().height;
-      if (h > 0) wrap.style.setProperty("--holo-h", `${Math.round(h)}px`);
+      const w = wrap.getBoundingClientRect().width;
+      if (h <= 0 || w <= 0) return;
+      const cut = Math.round(Math.min(h, w * 0.45, 240));
+      // the cut also drives content padding, so ignore 1px jitter to keep
+      // the ResizeObserver from oscillating
+      if (Math.abs(cut - last) < 2) return;
+      last = cut;
+      wrap.style.setProperty("--holo-cut", `${cut}px`);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(sync);
     };
 
-    sync();
-    const ro = new ResizeObserver(sync);
+    schedule();
+    const ro = new ResizeObserver(schedule);
     ro.observe(frame);
-    return () => ro.disconnect();
+    ro.observe(wrap);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, []);
 
-  const style = { "--holo-h": "240px" } as CSSProperties;
+  const style = { "--holo-cut": "120px" } as CSSProperties;
 
   return (
     <div ref={wrapRef} className={`holo-wrap holo-wrap--${side}`} style={style}>

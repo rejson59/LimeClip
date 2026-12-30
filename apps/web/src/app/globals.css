@@ -37,6 +37,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body {
+  overflow-x: clip;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -195,10 +199,11 @@ img {
    grid, the lime gradient and the rim are one layer, so the cells
    strengthen toward the bottom and fade with the gradient at the top. */
 .holo-wall {
+  --run: clamp(40px, 6vw, 96px);
   position: absolute;
-  right: 0;
+  right: calc(-1 * var(--run));
   bottom: 0;
-  width: min(56vw, 820px);
+  width: calc(min(56vw, 820px) + var(--run));
   height: 420px;
   pointer-events: none;
 }
@@ -305,52 +310,49 @@ img {
 }
 
 /* ------------------------------------------------------------
-   hologram frames: a trapezoid with ONE side cut at 45 deg ("/",
-   the same direction as the slice cut in the logo).
-     side="right" -> bottom-right corner cut
-     side="left"  -> bottom-left corner cut
-   The cut run equals the measured frame height (--holo-h -> --sk),
-   so the angle is a true 45 deg at every size.
+   hologram panels: tabs sliding out from behind the screen edge.
 
-   Composition (one coherent gradient, bottom strong -> top gone):
-     wrap   = trapezoid + 1.5px gradient rim (background)
-     frame  = inset rim, clipped trapezoid, dark glass base
-     cells  = honeycomb tile masked by the gradient
-     wash   = lime tint, same gradient
-     shine  = slow scan bar
+   The panel is anchored to the SCREEN EDGE: its outer side is straight,
+   flush with the viewport edge and keeps going PAST it — the screen
+   clips it, so no rim or border is ever visible on that side.
+   The inner corner carries the 45 deg cut, "/" like the slice cut in
+   the logo (the same language as the hero wall).
+
+     side="right" (panel on the right, text on the left):
+        ╲
+         ╲  honeycomb glass
+          ╲
+           ╲___________│  straight = right screen edge, bleeds past it
+
+     side="left" (panel on the left, text on the right):
+        │___________╲
+        │            ╲
+        │             ╲
+        │              ╲  straight = left screen edge, bleeds past it
+
+   --holo-cut is the chamfer run, measured in JS (dx == dy -> true 45 deg).
+   The wrapper bleeds --bleed past the screen edge:
+     --edge = gap from the .wrap column to the viewport edge
+     --bleed = --edge + --run (reach the edge, then keep going)
+
+   Layers: wrap   = rim hairline (gradient faint top -> lime bottom)
+           frame  = 1.5px inset, dark glass, same chamfered clip
+           cells  = honeycomb tile, masked bottom-up (strong at the bottom)
+           wash   = lime tint, same gradient
+           shine  = slow scan bar
    ------------------------------------------------------------ */
 .holo-wrap {
-  --sk: var(--holo-h, 240px);
+  --cut: var(--holo-cut, 110px);
+  --pad-x: clamp(20px, 2.6vw, 32px);
+  /* how far the panel runs past the screen edge */
+  --run: clamp(40px, 6vw, 96px);
+  /* gap from the .wrap column edge to the viewport edge */
+  --edge: max(var(--pad), (100vw - var(--max)) / 2);
+  /* total overhang: reach the screen edge, then keep going past it */
+  --bleed: calc(var(--edge) + var(--run));
   position: relative;
   padding: 0;
-}
-
-/* the glow lives on the unclipped parent so the trapezoid does not clip it */
-.feature-art {
-  filter: drop-shadow(0 0 22px rgba(155, 255, 61, 0.14));
-}
-
-/* trapezoid clips — always "/" (diagonal rises to the right) */
-.holo-wrap,
-.holo-frame {
-  /* bottom-right corner cut: diagonal from (100% - sk, 100%) to (100%, 100% - sk) */
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--sk)),
-    calc(100% - var(--sk)) 100%,
-    0 100%
-  );
-}
-
-.holo-wrap--left,
-.holo-wrap--left .holo-frame {
-  /* top-left corner cut: diagonal from (sk, 0) to (0, sk) */
-  clip-path: polygon(var(--sk) 0, 100% 0, 100% 100%, 0 100%, 0 var(--sk));
-}
-
-/* the rim: 1.5px trapezoid background, gradient faint top -> lime bottom */
-.holo-wrap {
+  /* rim: hairline gradient, faint top -> lime bottom */
   background: linear-gradient(
     180deg,
     rgba(155, 255, 61, 0.2) 0%,
@@ -359,13 +361,58 @@ img {
   );
 }
 
-/* the glass body, inset by 1.5px so the rim stays a hairline */
+/* --- geometry: 45 deg "/" chamfer on the INNER corner, straight outer side --- */
+.holo-wrap--right {
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  width: calc(100% + var(--bleed));
+  margin-right: calc(-1 * var(--bleed));
+}
+
+.holo-wrap--left {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%
+  );
+  width: calc(100% + var(--bleed));
+  margin-left: calc(-1 * var(--bleed));
+}
+
+/* the glass body, inset 1.5px so the rim shows as a hairline, also on the cut */
 .holo-frame {
   position: relative;
   margin: 1.5px;
   background: rgba(6, 9, 5, 0.82);
   backdrop-filter: blur(2px);
   overflow: hidden;
+}
+
+.holo-wrap--right .holo-frame {
+  clip-path: polygon(
+    calc(var(--cut) - 1px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(var(--cut) - 1px)
+  );
+}
+
+.holo-wrap--left .holo-frame {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut) + 1px),
+    calc(100% - var(--cut) + 1px) 100%,
+    0 100%
+  );
 }
 
 /* honeycomb cells: one bottom-up gradient controls their strength */
@@ -376,17 +423,17 @@ img {
   background-size: var(--holo-tile-size, 30px 17.32px);
   -webkit-mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.04) 0%,
-    rgba(0, 0, 0, 0.3) 44%,
-    rgba(0, 0, 0, 0.72) 76%,
-    rgba(0, 0, 0, 0.95) 100%
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.32) 44%,
+    rgba(0, 0, 0, 0.74) 76%,
+    rgba(0, 0, 0, 0.96) 100%
   );
   mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.04) 0%,
-    rgba(0, 0, 0, 0.3) 44%,
-    rgba(0, 0, 0, 0.72) 76%,
-    rgba(0, 0, 0, 0.95) 100%
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(0, 0, 0, 0.32) 44%,
+    rgba(0, 0, 0, 0.74) 76%,
+    rgba(0, 0, 0, 0.96) 100%
   );
   opacity: 0.8;
 }
@@ -395,12 +442,25 @@ img {
 .holo-wash {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(155, 255, 61, 0) 0%,
-    rgba(155, 255, 61, 0.035) 55%,
-    rgba(155, 255, 61, 0.11) 100%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(155, 255, 61, 0) 0%,
+      rgba(155, 255, 61, 0.035) 55%,
+      rgba(155, 255, 61, 0.11) 100%
+    ),
+    radial-gradient(90% 120% at 88% 100%, rgba(155, 255, 61, 0.14), transparent 62%);
+}
+
+.holo-wrap--left .holo-wash {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(155, 255, 61, 0) 0%,
+      rgba(155, 255, 61, 0.035) 55%,
+      rgba(155, 255, 61, 0.11) 100%
+    ),
+    radial-gradient(90% 120% at 12% 100%, rgba(155, 255, 61, 0.14), transparent 62%);
 }
 
 /* slow scan bar inside the glass */
@@ -425,7 +485,42 @@ img {
 .holo-content {
   position: relative;
   z-index: 2;
-  padding: clamp(20px, 2.6vw, 32px);
+  padding-top: var(--pad-x);
+  padding-bottom: var(--pad-x);
+  padding-left: var(--pad-x);
+  padding-right: var(--pad-x);
+}
+
+/* Right variant: the diagonal is the line x + y = cut, so a content box
+   padded P on both axes clears it when 2P >= cut, i.e. P >= cut / 2.
+   The outer side stops pad + run before the panel edge, which puts the
+   content exactly `pad` inside the visible screen. */
+.holo-wrap--right .holo-content {
+  padding-left: max(var(--pad-x), calc(var(--cut) - var(--pad-x) + 8px));
+  padding-right: calc(var(--pad-x) + var(--bleed));
+}
+
+/* Left variant: the diagonal cuts the bottom-inner corner (same 45 deg),
+   so the mirrored padding applies: right clears the cut, left the edge. */
+.holo-wrap--left .holo-content {
+  padding-right: max(var(--pad-x), calc(var(--cut) - var(--pad-x) + 8px));
+  padding-left: calc(var(--pad-x) + var(--bleed));
+}
+
+@media (max-width: 700px) {
+  /* narrow screens: the content cannot be indented sideways past the 45 deg
+     cut (it would squeeze the diagram), so it clears the diagonal on Y and
+     keeps the edge padding on the bleeding side at --pad-x + --bleed. */
+  .holo-wrap--right .holo-content {
+    padding-left: var(--pad-x);
+    padding-right: calc(var(--pad-x) + var(--bleed));
+    padding-top: calc(var(--cut) - var(--pad-x) + 10px);
+  }
+  .holo-wrap--left .holo-content {
+    padding-right: var(--pad-x);
+    padding-left: calc(var(--pad-x) + var(--bleed));
+    padding-bottom: calc(var(--cut) - var(--pad-x) + 10px);
+  }
 }
 
 .hero-grid {
@@ -1120,7 +1215,9 @@ h2 em {
 
 .crop-wide {
   position: relative;
-  width: min(100%, 420px);
+  height: clamp(120px, 11vw, 168px);
+  width: auto;
+  max-width: 100%;
   aspect-ratio: 16 / 9;
   border: 1px solid var(--line-soft);
   border-radius: 10px;

@@ -2,6 +2,16 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — hologramy wychodzą zza krawędzi ekranu
+
+### Naprawiono
+- **Prosty bok przy krawędzi ekranu, skos 45° po stronie wewnętrznej**: panele nie są już docięte do kolumny `.wrap`. Każdy panel jest przypięty do boku viewportu, a jego prosty bok przechodzi **za krawędź ekranu** (`--bleed = --edge + --run`, gdzie `--edge` to odległość kolumny `.wrap` od krawędzi, a `--run` ≈ 40–96 px wychodzi poza ekran). Ekran przycina go, więc po tej stronie nie ma żadnej widocznej ramki.
+- **Skos 45° „/" po stronie wewnętrznej** (tak jak cięcie plasterka w logo i ściana w hero): `side="right"` ucinany lewy górny róg (`polygon(cut 0, 100% 0, 100% 100%, 0 100%, 0 cut)`), `side="left"` ucinany prawy dolny róg (`polygon(0 0, 100% 0, 100% calc(100% - cut), calc(100% - cut) 100%, 0 100%)`) — nie lustro, tylko obrót o 180°, więc „/" jest w tę samą stronę.
+- **`--holo-cut` liczone w JS** (`min(wysokość, 45% szerokości, 240 px)`), więc kąt jest zawsze prawdziwe 45° (dx = dy), a cięcie nie „zjada" całej szerokości panelu. ResizeObserver z progiem 2 px, żeby nie wpadać w pętlę (cięcie steruje też paddingiem treści).
+- **Treść nie wchodzi w skos**: padding od strony cięcia to `max(pad, cut - pad)`, żeby lewy górny róg treści wypadał na przekątnej `x + y = cut` (zweryfikowane liczbowo dla obu wariantów).
+- **Ściana w hero też wychodzi za ekran**: przesunięta w prawo o `--run`, szerokość `min(56vw, 820px) + --run`; JS liczy widoczną szerokość (`w - run`), więc proporcja „zakładki" się nie zmienia.
+- `body { overflow-x: clip }` — bleed nie tworzy poziomego scrollbara.
+
 ## [Nie wydano] — poprawka hologramów: szkło zamiast zielonej tapety
 
 ### Naprawiono
