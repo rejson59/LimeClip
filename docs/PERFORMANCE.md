@@ -6,7 +6,7 @@ Zasada: **nie optymalizujemy spekulatywnie** — najpierw pomiar, potem poprawka
 
 | Metryka | Cel | Punkty odniesienia |
 |---|---|---|
-| RAM w tle (idle + bufor 30 s) | **< 150 MB** | Medal: 100–400 MB |
+| RAM w tle (idle + bufor 30 s) | **< 100 MB** | Medal: 100–400 MB |
 | Spadek FPS w grze | **0%** (poza szumem pomiaru) | — |
 | Czas start aplikacji → gotowość | < 1 s | — |
 | Czas hotkey → plik klipu na dysku | < 500 ms | — |

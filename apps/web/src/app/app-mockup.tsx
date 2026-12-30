@@ -26,7 +26,12 @@ const CLIPS = [
 /** The LimeClip desktop app, drawn in HTML/CSS — sharp at any size. */
 export function AppMockup() {
   return (
-    <div className="app" role="img" aria-label="Okno aplikacji LimeClip z biblioteką klipów i aktywnym buforem">
+    <div
+      className="app"
+      role="img"
+      aria-label="Okno aplikacji LimeClip z biblioteką klipów i aktywnym buforem"
+    >
+      <div className="app-scan" aria-hidden="true" />
       <div className="app-bar">
         <div className="app-dots" aria-hidden="true">
           <i />
@@ -48,7 +53,10 @@ export function AppMockup() {
           </div>
           <nav aria-hidden="true">
             {NAV_ITEMS.map((item, index) => (
-              <span key={item} className={index === 0 ? "app-nav active" : "app-nav"}>
+              <span
+                key={item}
+                className={index === 0 ? "app-nav active" : "app-nav"}
+              >
                 {item}
               </span>
             ))}
@@ -60,14 +68,17 @@ export function AppMockup() {
           <div className="app-head">
             <strong>Biblioteka</strong>
             <span className="app-key">
-              <kbd>F8</kbd> zapisz klip
+              <kbd>Twój klawisz</kbd> zapisz klip
             </span>
           </div>
 
           <div className="app-list">
             {CLIPS.map((clip) => (
               <div className="app-clip" key={clip.title}>
-                <div className={`app-thumb tone-${clip.tone}`} aria-hidden="true">
+                <div
+                  className={`app-thumb tone-${clip.tone}`}
+                  aria-hidden="true"
+                >
                   <span>{clip.game}</span>
                 </div>
                 <div className="app-clip-text">

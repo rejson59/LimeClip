@@ -6,27 +6,27 @@ const REPO_URL = "https://github.com/rejson59/LimeClip";
 const DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
 
 const NUMBERS = [
-  { value: "30 s", accent: "s", label: "domyślny bufor" },
-  { value: "F8", accent: "F8", label: "klawisz klipu" },
+  { value: "30 s", accent: "s", label: "domyślny bufor — zmienisz, jak chcesz" },
+  { value: "<100 MB", accent: "MB", label: "cel zużycia RAM w tle" },
   { value: "144 fps", accent: "fps", label: "górny limit nagrywania" },
-  { value: "≤150 MB", accent: "MB", label: "cel zużycia RAM w tle" },
+  { value: "100%", accent: "100%", label: "kontroli: klawisz, źródło, jakość" },
 ] as const;
 
 const STEPS = [
   {
     n: "01",
-    title: "Uruchamiasz LimeClip",
-    text: "Bufor startuje sam i nagrywa w tle. Nie ustawiasz scen, nie wybierasz plików, nie klikasz „nagraj”.",
+    title: "Ustawiasz raz — po swojemu",
+    text: "Klawisz, źródło, jakość, ścieżki audio, miejsce zapisu. Wszystko konfigurowalne i nic nie jest narzucone.",
   },
   {
     n: "02",
-    title: "Grasz jak zwykle",
-    text: "Nie robisz nic specjalnego. LimeClip nie dotyka gry — przechwytuje obraz ekranu i koduje go sprzętowo.",
+    title: "LimeClip włącza się sam",
+    text: "Razem z systemem albo z grą. Bufor startuje bez pytania i nagrywa w tle — nie musisz pamiętać o żadnym przycisku.",
   },
   {
     n: "03",
-    title: "Coś się dzieje? F8",
-    text: "Ostatnie sekundy trafiają na dysk jako klip. Przycinasz, wysyłasz linkiem — albo zostawiasz jak jest.",
+    title: "Coś się dzieje? Twój klawisz",
+    text: "Wciskasz to, co sobie ustawiłeś. Ostatnie sekundy lądują jako klip gotowy do przycięcia i wysłania linkiem.",
   },
 ] as const;
 
@@ -57,6 +57,7 @@ export default function Home() {
         {/* ------------------------------------------------ hero */}
         <section className="hero">
           <Honeycomb className="hero-honeycomb" />
+          <div className="hero-scan" aria-hidden="true" />
           <div className="wrap hero-grid">
             <div>
               <span className="hero-status">
@@ -64,12 +65,14 @@ export default function Home() {
                 w budowie · pierwsza beta wkrótce
               </span>
               <h1>
-                Twój najlepszy moment <em>już się wydarzył.</em>
+                Nie musisz zgadywać, <em>kiedy wydarzy się Twój najlepszy moment.</em>
               </h1>
               <p className="hero-lead">
-                LimeClip nagrywa rozgrywkę w tle i trzyma ostatnie 30 sekund w
-                buforze. Jeden klawisz — i masz klip. Bez scen, bez ustawiania
-                nagrywania, bez spadku FPS.
+                LimeClip nagrywa rozgrywkę w tle i trzyma ostatnie sekundy w
+                buforze. Ustawiasz wszystko raz — własny klawisz, źródło,
+                jakość — a LimeClip sam startuje, kiedy chcesz i czego
+                potrzebujesz. Klip jest gotowy, zanim zdążysz pomyśleć „szkoda,
+                że tego nie nagrałem”.
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href={DOWNLOAD_URL}>
@@ -80,10 +83,11 @@ export default function Home() {
                 </a>
               </div>
               <p className="hero-note">
-                Darmowe · bez reklam · Windows 10/11 · napisane w Rust
+                Darmowe · bez reklam · Windows 10/11 · napisane w Rust · Twój
+                klawisz, Twoje zasady
               </p>
             </div>
-            <div>
+            <div className="hero-art">
               <AppMockup />
             </div>
           </div>
@@ -96,7 +100,9 @@ export default function Home() {
               <div className="number" key={n.label}>
                 <div className="number-value">
                   {n.accent === n.value ? (
-                    n.value
+                    <>
+                      <em>{n.value}</em>
+                    </>
                   ) : (
                     <>
                       {n.value.replace(n.accent, "")}
@@ -117,7 +123,7 @@ export default function Home() {
               <b>01</b> Jak to działa
             </div>
             <h2>
-              Trzy sekundy. <em>Zero konfiguracji.</em>
+              Raz ustawiasz. <em>Potem to po prostu działa.</em>
             </h2>
             <div className="steps">
               {STEPS.map((s) => (
@@ -144,7 +150,7 @@ export default function Home() {
             <div className="feature">
               <div className="feature-text">
                 <h3>
-                  Nagrywa <em>cały czas.</em> Ty tylko wciskasz klawisz.
+                  Nagrywa <em>cały czas.</em> Ty tylko wciskasz swój klawisz.
                 </h3>
                 <p>
                   Bufor trzyma ostatnie sekundy rozgrywki w pamięci albo na
@@ -154,11 +160,11 @@ export default function Home() {
                 <ul className="feature-specs">
                   <li>bufor 15 s – 10 min, domyślnie 30 s</li>
                   <li>RAM albo dysk — wybierasz w ustawieniach</li>
-                  <li>klip zapisuje się natychmiast po F8</li>
+                  <li>klip zapisuje się natychmiast po wciśnięciu Twojego klawisza</li>
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram">
+                <div className="diagram holo-frame">
                   <div className="timeline" aria-hidden="true">
                     <div className="timeline-rule" />
                     <div className="timeline-buffer">
@@ -173,11 +179,11 @@ export default function Home() {
                       style={{ left: "68%" }}
                     >
                       <i />
-                      <span>F8</span>
+                      <span>Twój klawisz</span>
                     </div>
                     <div
                       className="timeline-event offset"
-                      style={{ left: "84%" }}
+                      style={{ left: "86%" }}
                     >
                       <i />
                       <span>klip zapisany</span>
@@ -204,7 +210,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram" aria-hidden="true">
+                <div className="diagram holo-frame" aria-hidden="true">
                   <div className="tracks">
                     <div className="track t-game">
                       <span className="track-name">Gra</span>
@@ -243,7 +249,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram">
+                <div className="diagram holo-frame">
                   <div className="crop" aria-hidden="true">
                     <div className="crop-wide">
                       <span className="crop-caption">16:9 · źródło</span>
@@ -259,21 +265,22 @@ export default function Home() {
             <div className="feature flip">
               <div className="feature-text">
                 <h3>
-                  Zero wpływu na grę. <em>Poważnie.</em>
+                  Lżejszy niż myślisz. <em>Naprawdę.</em>
                 </h3>
                 <p>
                   Obraz trafia wprost z GPU do enkodera sprzętowego (NVENC, AMF
-                  albo QuickSync), a LimeClip nie wstrzykuje się w procesy gier.
-                  To bezpieczne dla anti-cheat i neutralne dla klatek.
+                  albo QuickSync), a LimeClip siedzi cicho w tle. Celujemy w
+                  zużycie niższe niż medal.tv — i mierzymy to, zamiast
+                  obiecywać.
                 </p>
                 <ul className="feature-specs">
+                  <li>cel: poniżej 100 MB RAM w tle (medal.tv: 100–400 MB)</li>
                   <li>cel: 0% spadku FPS — mierzone, nie obiecywane</li>
-                  <li>cel: poniżej 150 MB RAM w tle</li>
-                  <li>tylko Desktop Duplication, zero wstrzykiwania</li>
+                  <li>przechwytywanie obrazu ekranu, bez dotykania procesów gier</li>
                 </ul>
               </div>
               <div className="feature-art">
-                <div className="diagram" aria-hidden="true">
+                <div className="diagram holo-frame" aria-hidden="true">
                   <div className="tracks">
                     <div className="track t-game">
                       <span className="track-name">GPU →</span>
@@ -286,9 +293,9 @@ export default function Home() {
                       <span className="track-state">x264</span>
                     </div>
                     <div className="track t-mic muted">
-                      <span className="track-name">Overhead</span>
+                      <span className="track-name">RAM</span>
                       <span className="track-bars" />
-                      <span className="track-state">~0 FPS</span>
+                      <span className="track-state">&lt;100 MB</span>
                     </div>
                   </div>
                 </div>
@@ -315,7 +322,7 @@ export default function Home() {
         <section className="cta">
           <div className="wrap">
             <h2>
-              Zainstaluj. Zagraj. <em>Wciśnij F8.</em>
+              Zainstaluj. Ustaw raz. <em>Wciśnij swój klawisz.</em>
             </h2>
             <div className="cta-row">
               <a className="btn btn-primary" href={DOWNLOAD_URL}>
