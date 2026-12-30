@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — hero w 100vh + ściana-hologram 45°
+
+### Zmieniono
+- **Hero mieści się na pierwszym ekranie** na każdym rozmiarze: `min-height: calc(100svh - header)`, typografia i odstępy skalowane wysokością viewportu (`min(vw, vh)`), mockup aplikacji w wersji kompaktowej.
+- **Ściana-hologram w hero**: przezroczysta „zakładka” wchodząca zza prawej krawędzi ekranu — bok 90° przy krawędzi, ukośne cięcie 45° w tę samą stronę co cięcie plasterka w logo (geometria liczona w JS, więc kąt jest zawsze 45° w pikselach).
+- **Plastry = część jednego gradientu**: siatka miodu, zielona mgła i świecący rant dzielą jeden pionowy gradient — mocniejsze u dołu, gasnące ku górze (mask + background na tym samym elemencie), ramka nie jest już jednolicie świecąca.
+- **Ramki hologramów**: skos 45° w stronę „/” (prawy górny narożnik zostaje, dolny ucięty), licznik wysokości ramki przez ResizeObserver; naprzemiennie `right`/`left`.
+- Mniej agresywny pasek skanowania (15 s, niższa przezroczystość), usunięty stary SVG-herocomb (zastąpiony ścianą).
+
 ## [Nie wydano] — hologramy z plastrami miodu
 
 ### Zmieniono

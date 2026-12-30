@@ -1,11 +1,9 @@
 /**
- * Honeycomb generators.
+ * Honeycomb texture generator.
  *
- *  - `Honeycomb`  — big hologram mesh in the hero (small single-line hexagons).
- *  - `HONEY_TILE_URI` — the same lattice as a tiny seamless SVG tile, used as
- *    the texture inside every `HoloFrame`.
- *
- * Geometry is computed here so the tiling is exact (flat-top hexagons).
+ * Produces a seamless SVG tile of SMALL single-line flat-top hexagons.
+ * The same tile is used as the texture of the hero "hologram wall" and of
+ * every feature hologram, so the whole page shares one honeycomb language.
  */
 
 type Cell = { cx: number; cy: number; lit: 0 | 1 | 2 };
@@ -35,15 +33,14 @@ function hexPoints(cx: number, cy: number, r: number): string {
   return pts.join(" ");
 }
 
-/* ------------------------------------------------------------------ */
-/* Seamless tile for the hologram texture (one small cell, r = 10)     */
-/* ------------------------------------------------------------------ */
-function honeyTileSvg(): string {
-  const r = 10;
-  const tileW = 3 * r; // 30
-  const tileH = Math.sqrt(3) * r; // 17.32
-  const cells = buildCells(r);
-  const polys = cells
+const TILE_R = 10; // small cells
+export const HONEY_TILE_WIDTH = 3 * TILE_R; // 30
+export const HONEY_TILE_HEIGHT = Number((Math.sqrt(3) * TILE_R).toFixed(2)); // 17.32
+
+function honeyTileSvg(r: number): string {
+  const tileW = 3 * r;
+  const tileH = Number((Math.sqrt(3) * r).toFixed(2));
+  const polys = buildCells(r)
     .map((c) => {
       const fill =
         c.lit === 2
@@ -56,70 +53,11 @@ function honeyTileSvg(): string {
     })
     .join("");
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${tileH.toFixed(2)}" viewBox="0 0 ${tileW} ${tileH.toFixed(2)}">` +
-    `<defs><clipPath id="c"><rect width="${tileW}" height="${tileH.toFixed(2)}"/></clipPath></defs>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${tileH}" viewBox="0 0 ${tileW} ${tileH}">` +
+    `<defs><clipPath id="c"><rect width="${tileW}" height="${tileH}"/></clipPath></defs>` +
     `<g clip-path="url(#c)">${polys}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/** CSS `url(...)` of the seamless honeycomb texture (single small cells). */
-export const HONEY_TILE_URI = honeyTileSvg();
-
-/* ------------------------------------------------------------------ */
-/* Hero hologram                                                        */
-/* ------------------------------------------------------------------ */
-const R = 17;
-const TILE_W = 3 * R;
-const TILE_H = Math.sqrt(3) * R;
-const CELLS = buildCells(R);
-
-export function Honeycomb({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-      width="100%"
-      height="100%"
-      viewBox="0 0 1440 760"
-      preserveAspectRatio="xMidYMin slice"
-    >
-      <defs>
-        <pattern
-          id="honey"
-          width={TILE_W}
-          height={TILE_H}
-          patternUnits="userSpaceOnUse"
-        >
-          {CELLS.map((c, i) => (
-            <polygon
-              key={i}
-              points={hexPoints(c.cx, c.cy, R)}
-              fill={
-                c.lit === 2
-                  ? "rgba(155,255,61,0.14)"
-                  : c.lit === 1
-                    ? "rgba(155,255,61,0.05)"
-                    : "none"
-              }
-              stroke="#9bff3d"
-              strokeOpacity={c.lit === 2 ? 0.85 : 0.42}
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
-          ))}
-        </pattern>
-        <radialGradient id="honeyFade" cx="64%" cy="26%" r="66%">
-          <stop offset="0%" stopColor="#9bff3d" stopOpacity="1" />
-          <stop offset="42%" stopColor="#9bff3d" stopOpacity="0.72" />
-          <stop offset="78%" stopColor="#9bff3d" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#9bff3d" stopOpacity="0" />
-        </radialGradient>
-        <mask id="honeyMask">
-          <rect width="1440" height="760" fill="url(#honeyFade)" />
-        </mask>
-      </defs>
-      <rect width="1440" height="760" fill="url(#honey)" mask="url(#honeyMask)" />
-    </svg>
-  );
-}
+/** CSS `url(...)` of the seamless small-cell honeycomb tile. */
+export const HONEY_TILE_URI = honeyTileSvg(TILE_R);
