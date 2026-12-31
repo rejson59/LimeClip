@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — rant jak prawdziwe obramowanie
+
+### Naprawiono
+- **Rant znikał na górze i na dole przez margin collapsing**: `.holo-frame` miał `margin: 1.5px`, a `.holo-wrap` nie miał paddingu ani borderu — marginesy dziecka „uciekały" z rodzica, więc rant zostawał tylko po bokach. Teraz rant to **padding 3 px** na `.holo-wrap` (płaski kolor `rgb(163,255,74)`), a ramka siedzi w środku.
+- **Rant na ukosie 45°** jest teraz równy 3 px mierzonym prostopadle (`calc(var(--cut) - 1.76px)` w układzie ramki); wcześniej był ~3× cieńszy od prostych boków.
+- **Ciemna linia wewnątrz rantu** (`.holo-frame::before`, `inset 0 0 0 1px`): oddziela obramowanie od plastrów miodu (u dołu plastry są jasne i zlewałyby się z rantem).
+- **Szkło ramki i ściany jest kryjące** (`rgb(6,9,5)` / `rgb(4,7,3)`), żeby płaski rant pod nim nie podbarwiał całego środka.
+- Rant ściany w hero też 3 px (`rim = 3` w `holo-wall.tsx`), ten sam płaski kolor.
+
 ## [Nie wydano] — rant hologramu: jednolity kolor
 
 ### Naprawiono

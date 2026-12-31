@@ -187,7 +187,7 @@ export default function Home() {
                       <span>Twój klawisz</span>
                     </div>
                     <div
-                      className="timeline-event offset"
+                      className="timeline-event offset end"
                       style={{ left: "86%" }}
                     >
                       <i />

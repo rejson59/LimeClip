@@ -56,7 +56,7 @@ export function HologramWall({ hostSelector = ".hero" }: { hostSelector?: string
 
   const { w, h } = geo;
   const s = h; // outer cut run == height -> 45 deg
-  const rim = 1.5;
+  const rim = 3;
   // outer: (s,0) -> (w,0) -> (w,h) -> (0,h); the diagonal is the line x + y = s
   const outer = `polygon(${s}px 0, ${w}px 0, ${w}px ${h}px, 0 ${h}px)`;
   // inner: every edge inset by `rim`; the diagonal stays parallel:
