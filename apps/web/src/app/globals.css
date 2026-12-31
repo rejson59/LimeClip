@@ -1497,6 +1497,24 @@ h2 em {
   flex-direction: column-reverse;
 }
 
+/* the last marker sits near the panel edge: right-align its label so it
+   never collides with the previous one at narrow widths */
+.timeline-event.end {
+  transform: translateX(-100%);
+  align-items: flex-end;
+}
+
+.timeline-event.end i {
+  margin-right: -5.5px; /* keep the dot centred on its tick */
+}
+
+/* and when the diagram gets too narrow for both labels, drop the last one */
+@media (max-width: 980px) {
+  .timeline-event.end span {
+    display: none;
+  }
+}
+
 /* ---- editor crop diagram ---- */
 .crop {
   display: flex;
