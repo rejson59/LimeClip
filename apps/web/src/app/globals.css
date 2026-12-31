@@ -83,22 +83,39 @@ img {
 }
 
 /* ============================================================
-   header
+   header — talks the same language as the sections below
+   ------------------------------------------------------------
+   mono numbered nav labels (01 / 02 / 03, like .section-label), a lime
+   tick under the brand, a pill status mirroring the app mockup's
+   "Bufor aktywny", and the lime rhombus for the download cta.
    ============================================================ */
 .header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(12px);
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line-soft);
 }
 
 .header-inner {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 62px;
+  gap: clamp(18px, 3vw, 40px);
+  height: 66px;
+}
+
+.header-inner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 46px;
+  height: 2px;
+  background: var(--lime);
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 .brand {
@@ -106,8 +123,8 @@ img {
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  letter-spacing: -0.03em;
 }
 
 .brand img {
@@ -116,10 +133,38 @@ img {
 
 .header-nav {
   display: flex;
-  gap: 24px;
-  margin-left: 8px;
-  font-size: 14px;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 30px);
+  margin-left: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--muted);
+}
+
+.header-nav a,
+.header-menu nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+  transition: color 0.15s ease;
+}
+
+.header-nav a i,
+.header-menu nav a i {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--lime);
+  opacity: 0.85;
+}
+
+.header-nav a .nav-ext,
+.header-menu nav a .nav-ext {
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.7;
 }
 
 .header-nav a:hover {
@@ -130,14 +175,98 @@ img {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
+/* a pill with a live dot — the same shape as "Bufor aktywny" in the app
+   window, so the bar and the mockup share one status idiom */
 .header-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(155, 255, 61, 0.05);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.header-version i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 8px rgba(155, 255, 61, 0.8);
+}
+
+/* mobile: the numbered inline nav collapses into a small popover */
+.header-menu {
+  display: none;
+  position: relative;
+}
+
+.header-menu summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.header-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-menu summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--lime);
+  border-bottom: 1.5px solid var(--lime);
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.header-menu[open] summary::after {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+.header-menu nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 210px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #080c06;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.95);
+}
+
+.header-menu nav a {
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.header-menu nav a:hover {
+  background: rgba(155, 255, 61, 0.08);
 }
 
 /* ============================================================
@@ -1102,12 +1231,17 @@ img {
 .hero-status {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.03em;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-status b {
+  font-weight: 500;
   color: var(--lime);
-  text-transform: none;
 }
 
 .hero-status i {
@@ -1146,12 +1280,89 @@ h1 em {
 }
 
 .hero-note {
-  margin: clamp(10px, 1.8vh, 22px) 0 0;
+  margin: clamp(12px, 1.8vh, 22px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.02em;
   color: var(--muted);
   text-transform: none;
+}
+
+.hero-note span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.hero-note span + span::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--lime);
+  opacity: 0.65;
+  flex: none;
+}
+
+@media (max-width: 620px) {
+  /* the chips wrap here: drop the leading dot so no line starts with a bullet */
+  .hero-note span + span::before {
+    display: none;
+  }
+  .hero-note {
+    gap: 6px 14px;
+  }
+}
+
+/* scroll hint: a small horizontal rail in the hero's bottom-left gutter,
+   well clear of the hologram wall on the right */
+.hero-scroll {
+  position: absolute;
+  left: calc((100vw - min(var(--max), 100vw - 2 * var(--pad))) / 2);
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  z-index: 3;
+  transition: color 0.15s ease;
+}
+
+.hero-scroll:hover {
+  color: var(--lime);
+}
+
+.hero-scroll i {
+  width: 34px;
+  height: 1px;
+  background: rgba(155, 255, 61, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-scroll i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 1px;
+  background: var(--lime);
+  animation: scroll-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes scroll-dot {
+  0% { transform: translateX(-12px); }
+  60%, 100% { transform: translateX(34px); }
 }
 
 /* ============================================================
@@ -1963,6 +2174,19 @@ h2 em {
     bottom: -20px;
   }
   .header-nav {
+    display: none;
+  }
+  .header-menu {
+    display: block;
+    margin-left: auto;
+  }
+  .header-cta {
+    margin-left: 0;
+  }
+  .header-version {
+    display: none;
+  }
+  .hero-scroll {
     display: none;
   }
 }

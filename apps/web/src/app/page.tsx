@@ -12,6 +12,12 @@ const HOLO_VARS = { "--holo-honey": HONEY_TILE_URI } as CSSProperties;
 const REPO_URL = "https://github.com/rejson59/LimeClip";
 const DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
 
+const NAV = [
+  { href: "#jak-to-dziala", n: "01", label: "Jak to działa" },
+  { href: "#funkcje", n: "02", label: "Funkcje" },
+  { href: REPO_URL, n: "03", label: "GitHub", ext: true },
+] as const;
+
 const NUMBERS = [
   { value: "30 s", accent: "s", label: "domyślny bufor — zmienisz, jak chcesz" },
   { value: "<100 MB", accent: "MB", label: "cel zużycia RAM w tle" },
@@ -47,16 +53,43 @@ export default function Home() {
             <span>LimeClip</span>
           </a>
           <nav className="header-nav" aria-label="Główna nawigacja">
-            <a href="#jak-to-dziala">Jak to działa</a>
-            <a href="#funkcje">Funkcje</a>
-            <a href={REPO_URL}>GitHub</a>
+            {NAV.map((item) => (
+              <a key={item.label} href={item.href}>
+                <i aria-hidden="true">{item.n}</i>
+                {item.label}
+                {"ext" in item && item.ext ? (
+                  <span className="nav-ext" aria-hidden="true">
+                    ↗
+                  </span>
+                ) : null}
+              </a>
+            ))}
           </nav>
           <div className="header-cta">
-            <span className="header-version">v0.1.0 · WINDOWS</span>
+            <span className="header-version">
+              <i aria-hidden="true" />
+              v0.1.0 · WINDOWS
+            </span>
             <HoloButton href={DOWNLOAD_URL} primary small>
               Pobierz
             </HoloButton>
           </div>
+          <details className="header-menu">
+            <summary aria-label="Otwórz menu">Menu</summary>
+            <nav aria-label="Menu mobilne">
+              {NAV.map((item) => (
+                <a key={item.label} href={item.href}>
+                  <i aria-hidden="true">{item.n}</i>
+                  {item.label}
+                  {"ext" in item && item.ext ? (
+                    <span className="nav-ext" aria-hidden="true">
+                      ↗
+                    </span>
+                  ) : null}
+                </a>
+              ))}
+            </nav>
+          </details>
         </div>
       </header>
 
@@ -69,6 +102,7 @@ export default function Home() {
             <div>
               <span className="hero-status">
                 <i aria-hidden="true" />
+                <b>00</b>
                 w budowie · pierwsza beta wkrótce
               </span>
               <h1>
@@ -88,8 +122,11 @@ export default function Home() {
                 <HoloButton href={REPO_URL}>Kod na GitHubie</HoloButton>
               </div>
               <p className="hero-note">
-                Darmowe · bez reklam · Windows 10/11 · napisane w Rust · Twój
-                klawisz, Twoje zasady
+                <span>Darmowe</span>
+                <span>bez reklam</span>
+                <span>Windows 10/11</span>
+                <span>napisane w Rust</span>
+                <span>Twój klawisz, Twoje zasady</span>
               </p>
             </div>
             <div className="hero-art">
@@ -99,6 +136,10 @@ export default function Home() {
               </HoloFrame>
             </div>
           </div>
+          <a className="hero-scroll" href="#jak-to-dziala">
+            <span>przewiń</span>
+            <i aria-hidden="true" />
+          </a>
         </section>
 
         {/* ------------------------------------------------ numbers */}
