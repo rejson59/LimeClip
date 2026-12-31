@@ -357,6 +357,7 @@ img {
 .app-scan {
   position: absolute;
   inset: 0;
+  z-index: 0; /* under the app chrome (z1 below) */
   border-radius: 14px;
   pointer-events: none;
   background: linear-gradient(
@@ -476,7 +477,7 @@ img {
   position: absolute;
   width: var(--cut);
   height: var(--cut);
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   background: linear-gradient(
     to bottom right,
@@ -532,7 +533,7 @@ img {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 2; /* under .holo-content (3) — the raster must never cross text */
   background: repeating-linear-gradient(
     180deg,
     rgba(190, 255, 130, 0.06) 0 1px,
@@ -590,11 +591,16 @@ img {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2; /* under .holo-content (3) */
   box-shadow: inset 0 -38px 44px -28px rgba(155, 255, 61, 0.34);
 }
 
-/* ---- the panel ------------------------------------------------- */
+/* ---- the panel -------------------------------------------------
+   Stacking inside .holo-frame (its own context, z1 on the shell):
+     z1  .holo-cells, .holo-wash, .holo-ticks   (texture + tint)
+     z2  .holo-raster, .holo-shine, ::after     (emitted noise, glow)
+     z3  .holo-content                          (the diagram — always on top)
+   On the shell: z0 .holo-glow, z1 .holo-wrap, z4 .holo-edge. */
 .holo-wrap {
   position: relative;
   z-index: 1;
@@ -676,11 +682,11 @@ img {
   mask-image: linear-gradient(
     180deg,
     rgba(0, 0, 0, 0.06) 0%,
-    rgba(0, 0, 0, 0.32) 44%,
-    rgba(0, 0, 0, 0.74) 76%,
-    rgba(0, 0, 0, 0.96) 100%
+    rgba(0, 0, 0, 0.3) 44%,
+    rgba(0, 0, 0, 0.66) 76%,
+    rgba(0, 0, 0, 0.88) 100%
   );
-  opacity: 0.8;
+  opacity: 0.68;
 }
 
 /* lime wash: the same gradient as the cells, drawn under them */
@@ -713,6 +719,7 @@ img {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 2; /* under .holo-content (3) */
   background: linear-gradient(
     180deg,
     transparent 0%,
@@ -729,11 +736,30 @@ img {
 
 .holo-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   padding-top: var(--pad-x);
   padding-bottom: var(--pad-x);
   padding-left: var(--pad-x);
   padding-right: var(--pad-x);
+}
+
+/* a dark sheen just under the diagram: the texture falls away where the
+   content sits, so labels read as ON the hologram, never behind it.
+   z-index -1 stays inside .holo-content (it has its own stacking context
+   via z-index: 3), so this never drops behind .holo-cells. */
+.holo-content::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 10px;
+  background: radial-gradient(
+    ellipse 92% 88% at 50% 50%,
+    rgba(3, 6, 2, 0.72) 0%,
+    rgba(3, 6, 2, 0.46) 62%,
+    rgba(3, 6, 2, 0) 100%
+  );
 }
 
 /* Right variant: the diagonal is the line x + y = cut, so a content box
@@ -848,6 +874,8 @@ h1 em {
 }
 
 .app-bar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -904,6 +932,8 @@ h1 em {
 }
 
 .app-body {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 132px 1fr;
   min-height: 0;
@@ -1078,6 +1108,7 @@ kbd {
 
 .app-toast {
   position: absolute;
+  z-index: 2;
   right: -18px;
   bottom: -26px;
   display: flex;
@@ -1330,7 +1361,8 @@ h2 em {
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(226, 240, 212, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 .track-bars {
@@ -1410,6 +1442,7 @@ h2 em {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--lime);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
 
 .timeline-event {
@@ -1435,8 +1468,9 @@ h2 em {
   font-size: 10px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(226, 240, 212, 0.86);
   white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 .timeline-event.offset span {
@@ -1500,7 +1534,8 @@ h2 em {
   font-size: 10px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(226, 240, 212, 0.86);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
 }
 
 /* ============================================================
