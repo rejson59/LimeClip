@@ -16,13 +16,11 @@ type Side = "left" | "right";
  * Structure (outer -> inner):
  *   .holo-shell   layout box + all holo variables, NOT clipped
  *   .holo-glow    static blurred copy of the panel silhouette, behind it
- *   .holo-edge    emissive hairline along the 45 deg cut
  *   .holo-wrap    clipped trapezoid + glowing rim (gradient background)
  *   .holo-frame   1.5px inset, dark glass, same trapezoid clip
  *   .holo-cells   honeycomb tile, masked bottom-up (strong at the bottom)
  *   .holo-wash    lime tint + bottom-outer corner glow
  *   .holo-raster  horizontal scanlines + slow flicker
- *   .holo-ticks   data ticks along the bottom edge
  *   .holo-shine   slow scan bar sweeping down
  *   .holo-content diagram
  *
@@ -85,13 +83,11 @@ export function HoloFrame({
       <span className="holo-glow" aria-hidden="true">
         <i />
       </span>
-      <span className="holo-edge" aria-hidden="true" />
       <div ref={wrapRef} className={`holo-wrap holo-wrap--${side}`}>
         <div ref={frameRef} className="holo-frame">
           <span className="holo-cells" aria-hidden="true" />
           <span className="holo-wash" aria-hidden="true" />
           <span className="holo-raster" aria-hidden="true" />
-          <span className="holo-ticks" aria-hidden="true" />
           <span className="holo-shine" aria-hidden="true" />
           <div className="holo-content">{children}</div>
         </div>

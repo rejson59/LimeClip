@@ -212,7 +212,7 @@ img {
 .holo-wall-glow {
   position: absolute;
   inset: 0;
-  filter: blur(30px) saturate(1.1);
+  filter: blur(30px);
   opacity: 0.5;
 }
 
@@ -220,12 +220,8 @@ img {
   position: absolute;
   inset: 0;
   display: block;
-  background: linear-gradient(
-    180deg,
-    rgba(155, 255, 61, 0.05) 0%,
-    rgba(155, 255, 61, 0.28) 55%,
-    rgba(170, 255, 88, 0.65) 100%
-  );
+  /* flat halo, same on every side */
+  background: rgba(155, 255, 61, 0.34);
 }
 
 /* scanlines on the wall, aligned with the feature panels */
@@ -237,18 +233,6 @@ img {
     180deg,
     rgba(190, 255, 130, 0.055) 0 1px,
     transparent 1px 4px
-  );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    rgba(0, 0, 0, 0.55) 60%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    rgba(0, 0, 0, 0.55) 60%,
-    #000 100%
   );
   mix-blend-mode: screen;
   opacity: 0.5;
@@ -270,29 +254,10 @@ img {
 .holo-wall-pattern {
   position: absolute;
   inset: 0;
-  background-image: var(--holo-honey), linear-gradient(
-    180deg,
-    rgba(155, 255, 61, 0) 0%,
-    rgba(155, 255, 61, 0.03) 55%,
-    rgba(155, 255, 61, 0.12) 100%
-  );
-  background-size: var(--holo-tile-size, 30px 17.32px), 100% 100%;
-  background-repeat: repeat, no-repeat;
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.03) 0%,
-    rgba(0, 0, 0, 0.3) 42%,
-    rgba(0, 0, 0, 0.72) 74%,
-    rgba(0, 0, 0, 0.96) 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.03) 0%,
-    rgba(0, 0, 0, 0.3) 42%,
-    rgba(0, 0, 0, 0.72) 74%,
-    rgba(0, 0, 0, 0.96) 100%
-  );
-  opacity: 0.85;
+  background-image: var(--holo-honey);
+  background-size: var(--holo-tile-size, 30px 17.32px);
+  /* flat: the wall's rim reads the same at the top and at the bottom */
+  opacity: 0.4;
 }
 
 /* the rim: the wall's own background, gradient faint top -> lime bottom */
@@ -327,11 +292,6 @@ img {
   opacity: 0.75;
   mask-image: radial-gradient(ellipse 92% 84% at 58% 34%, #000 26%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 92% 84% at 58% 34%, #000 26%, transparent 100%);
-}
-
-@keyframes holo-edge-pulse {
-  0%, 100% { opacity: 0.9; }
-  50% { opacity: 0.62; }
 }
 
 @keyframes holo-flicker {
@@ -437,20 +397,16 @@ img {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  filter: blur(26px) saturate(1.15);
-  opacity: 0.62;
+  filter: blur(26px);
+  opacity: 0.55;
 }
 
 .holo-glow i {
   position: absolute;
   inset: 0;
   display: block;
-  background: linear-gradient(
-    180deg,
-    rgba(155, 255, 61, 0.1) 0%,
-    rgba(155, 255, 61, 0.3) 55%,
-    rgba(170, 255, 88, 0.7) 100%
-  );
+  /* flat: the halo wraps the rim evenly, top and bottom alike */
+  background: rgba(155, 255, 61, 0.36);
 }
 
 .holo-shell--right .holo-glow i {
@@ -467,63 +423,6 @@ img {
   );
 }
 
-/* the projector edge: a luminous hairline along the 45 deg cut.
-   A square of --cut, anchored at the cut corner, with a `to bottom right`
-   gradient paints its anti-diagonal — exactly the panel's cut line. */
-.holo-edge {
-  position: absolute;
-  width: var(--cut);
-  height: var(--cut);
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom right,
-    transparent calc(50% - 1.1px),
-    rgba(212, 255, 160, 0.95) 50%,
-    transparent calc(50% + 1.1px)
-  );
-  filter: drop-shadow(0 0 6px rgba(155, 255, 61, 0.9));
-  opacity: 0.9;
-  animation: holo-edge-pulse 7s ease-in-out infinite;
-}
-
-/* a hot spot where the cut meets the inner corner: the projector drawing
-   the edge, brighter at the point where the beam enters the panel */
-.holo-edge::after {
-  content: "";
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(220, 255, 170, 0.85) 0%,
-    rgba(155, 255, 61, 0.35) 40%,
-    transparent 70%
-  );
-  filter: blur(1px);
-}
-
-.holo-shell--right .holo-edge::after {
-  left: -11px;
-  bottom: -11px;
-}
-
-.holo-shell--left .holo-edge::after {
-  right: -11px;
-  top: -11px;
-}
-
-.holo-shell--right .holo-edge {
-  top: 0;
-  left: 0;
-}
-
-.holo-shell--left .holo-edge {
-  right: 0;
-  bottom: 0;
-}
-
 /* scanlines: fine horizontal raster that makes the surface read as an
    emitted image rather than printed paper */
 .holo-raster {
@@ -536,68 +435,28 @@ img {
     rgba(190, 255, 130, 0.06) 0 1px,
     transparent 1px 4px
   );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(0, 0, 0, 0.55) 60%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.22) 0%,
-    rgba(0, 0, 0, 0.55) 60%,
-    #000 100%
-  );
   mix-blend-mode: screen;
   opacity: 0.5;
   animation: holo-flicker 6.5s steps(1, end) infinite;
 }
 
-/* data ticks along the bottom edge — small emitted details, not printed */
-.holo-ticks {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 9px;
-  z-index: 1;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(180, 255, 110, 0.75) 0 1px,
-    transparent 1px 7px
-  );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.5) 55%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.5) 55%,
-    #000 100%
-  );
-  opacity: 0.42;
-}
-
-/* the glass catches the light from its own bottom edge */
+/* the inner edge of the glass catches the rim light evenly on all sides */
 .holo-frame::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 2; /* under .holo-content (3) */
-  box-shadow: inset 0 -38px 44px -28px rgba(155, 255, 61, 0.34);
+  box-shadow: inset 0 0 22px -6px rgba(155, 255, 61, 0.22);
 }
 
 /* ---- the panel -------------------------------------------------
    Stacking inside .holo-frame (its own context, z1 on the shell):
-     z1  .holo-cells, .holo-wash, .holo-ticks   (texture + tint)
-     z2  .holo-raster, .holo-shine, ::after     (emitted noise, glow)
-     z3  .holo-content                          (the diagram — always on top)
-   On the shell: z0 .holo-glow, z1 .holo-wrap, z4 .holo-edge. */
+     z1  .holo-cells, .holo-wash          (texture + flat tint)
+     z1.5 ::before                        (1px dark hairline inside the rim)
+     z2  .holo-raster, .holo-shine, ::after (emitted noise, inner light)
+     z3  .holo-content                    (the diagram — always on top)
+   On the shell: z0 .holo-glow, z1 .holo-wrap. */
 .holo-wrap {
   position: relative;
   z-index: 1;
@@ -683,46 +542,16 @@ img {
   inset: 0;
   background-image: var(--holo-honey);
   background-size: var(--holo-tile-size, 30px 17.32px);
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.06) 0%,
-    rgba(0, 0, 0, 0.32) 44%,
-    rgba(0, 0, 0, 0.74) 76%,
-    rgba(0, 0, 0, 0.96) 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.06) 0%,
-    rgba(0, 0, 0, 0.3) 44%,
-    rgba(0, 0, 0, 0.66) 76%,
-    rgba(0, 0, 0, 0.88) 100%
-  );
-  opacity: 0.68;
+  /* even across the whole panel: the rim must read the same on every side */
+  opacity: 0.3;
 }
 
 /* lime wash: the same gradient as the cells, drawn under them */
 .holo-wash {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(155, 255, 61, 0) 0%,
-      rgba(155, 255, 61, 0.035) 55%,
-      rgba(155, 255, 61, 0.11) 100%
-    ),
-    radial-gradient(90% 120% at 88% 100%, rgba(155, 255, 61, 0.14), transparent 62%);
-}
-
-.holo-wrap--left .holo-wash {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(155, 255, 61, 0) 0%,
-      rgba(155, 255, 61, 0.035) 55%,
-      rgba(155, 255, 61, 0.11) 100%
-    ),
-    radial-gradient(90% 120% at 12% 100%, rgba(155, 255, 61, 0.14), transparent 62%);
+  /* flat tint: no bottom-heavy wash, so the rim reads the same all round */
+  background: rgba(155, 255, 61, 0.05);
 }
 
 /* slow scan bar inside the glass */
@@ -1717,7 +1546,6 @@ h2 em {
   .app-scan,
   .holo-shine,
   .holo-raster,
-  .holo-edge,
   .holo-wall-raster {
     animation: none;
   }
