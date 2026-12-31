@@ -4,6 +4,7 @@ import { HONEY_TILE_URI } from "./honeycomb";
 import { AppMockup } from "./app-mockup";
 import { HologramWall } from "./holo-wall";
 import { HoloFrame } from "./holo-frame";
+import { HoloStage } from "./holo-stage";
 import { HoloButton } from "./holo-button";
 
 const HOLO_VARS = { "--holo-honey": HONEY_TILE_URI } as CSSProperties;
@@ -92,6 +93,7 @@ export default function Home() {
               </p>
             </div>
             <div className="hero-art">
+              <HoloStage />
               <HoloFrame side="right" bleed={false} cutMax={130}>
                 <AppMockup />
               </HoloFrame>
