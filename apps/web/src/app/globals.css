@@ -753,15 +753,15 @@ img {
 /* the hero window: keep it centred inside the tab, with the same room
    under the 45 deg cut as the feature panels get */
 .holo-shell--fit .holo-content {
-  padding: calc(var(--pad-x) + 6px);
+  padding: calc(var(--pad-x) + 8px);
 }
 
 /* the 45 deg cut eats the top-left corner: the content box must satisfy
    padding-left + padding-top >= cut to clear the diagonal, and no more
    than that — every extra pixel squeezes the window */
 .holo-shell--fit .holo-wrap--right .holo-content {
-  padding-left: max(var(--pad-x), calc(var(--cut) - var(--pad-x) + 8px));
-  padding-right: calc(var(--pad-x) + 6px);
+  padding-left: max(var(--pad-x) + 8px, calc(var(--cut) - var(--pad-x) + 8px));
+  padding-right: calc(var(--pad-x) + 8px);
 }
 
 /* a tighter gutter than the side-bleeding panels (this tab sits in the
@@ -774,6 +774,44 @@ img {
    the column gives it instead of truncating clip names */
 .hero-art {
   container-type: inline-size;
+}
+
+/* the hero window lives ON the tab: drop its own window chrome so the
+   tab's 3px rim is the only frame it has */
+/* the window keeps its OWN look (dark gradient, 1px border, 14px radius and
+   the drop shadow) — it just sits INSIDE the hologram tab, so the tab's rim
+   and honeycomb glass show as a band around it. Only the toast is pulled in
+   a little so the tab's clip-path does not cut it off. */
+.holo-shell--fit .app {
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 24px 50px -24px rgba(0, 0, 0, 0.95);
+}
+
+.holo-shell--fit .app-bar {
+  border-radius: 12px 12px 0 0;
+}
+
+/* the toast hangs off the window's bottom-right corner, as in the original
+   mockup — the extra bottom padding below keeps it over empty space instead
+   of the last clip's metadata */
+.holo-shell--fit .app-main {
+  padding-bottom: 34px;
+}
+
+.holo-shell--fit .app-toast {
+  right: -14px;
+  bottom: -24px;
+}
+
+.holo-shell--fit .app-head {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.holo-shell--fit .app-key {
+  font-size: 10.5px;
 }
 
 @container (max-width: 520px) {
@@ -806,7 +844,7 @@ img {
     white-space: nowrap;
   }
   .holo-shell--fit .app-main {
-    padding: 8px 9px 10px;
+    padding: 8px 9px 26px;
   }
   .holo-shell--fit .app-head strong {
     font-size: 13px;
@@ -852,17 +890,16 @@ img {
   }
   .holo-shell--fit .app-toast {
     font-size: 10.5px;
-    padding: 7px 10px;
-    gap: 7px;
-    right: 8px;
-    bottom: 6px;
+    padding: 6px 9px;
+    gap: 6px;
+    right: -8px;
+    bottom: -12px;
   }
   .holo-shell--fit .app-toast span:last-child {
     font-size: 9px;
   }
   .holo-shell--fit .app-list {
     gap: 6px;
-    padding-bottom: 42px;
   }
 }
 
@@ -882,40 +919,6 @@ img {
   .holo-shell--fit .app-side-foot {
     display: none;
   }
-}
-
-/* the hero window lives ON the tab: drop its own window chrome so the
-   tab's 3px rim is the only frame it has */
-.holo-shell--fit .app {
-  border: none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.holo-shell--fit .app-bar,
-.holo-shell--fit .app-scan {
-  border-radius: 0;
-}
-
-.holo-shell--fit .app-head {
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.holo-shell--fit .app-key {
-  font-size: 10.5px;
-}
-
-/* the toast used to hang off the window; the tab clips, so it sits inside
-   and the list reserves a strip for it instead of running under it */
-.holo-shell--fit .app-toast {
-  right: 12px;
-  bottom: 8px;
-}
-
-.holo-shell--fit .app-list {
-  padding-bottom: 54px;
 }
 
 @media (max-width: 700px) {
