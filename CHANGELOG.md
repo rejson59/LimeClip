@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — mocniejsza, równomierna poświata
+
+### Zmieniono
+Po wyrównaniu boków poświata zrobiła się za słaba — podbite do poziomu, jaki wcześniej miała tylko dolna krawędź, ale nadal **płasko**:
+- `.holo-glow`: `blur(26px)` → `blur(28px)`, `opacity .55` → `.82`, kolor `rgba(155,255,61,.36)` → `.62`
+- `.holo-wall-glow`: `blur(30px)` → `blur(32px)`, `opacity .5` → `.78`, kolor `rgba(155,255,61,.34)` → `.58`
+- wewnętrzne światło ramki `.holo-frame::after`: `inset 0 0 28px -4px rgba(155,255,61,.44)`
+- tint `.holo-wash` `.05` → `.075`, plastry `.holo-cells` `.3` → `.4`, ściana `.holo-wall-pattern` `.4` → `.5`
+
 ## [Nie wydano] — obramówka jednakowa z każdej strony
 
 ### Naprawiono
