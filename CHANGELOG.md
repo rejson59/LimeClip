@@ -2,6 +2,24 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — romby wróciły, a za oknem w hero jest stos „klatek bufora"
+
+### Zmieniono
+- **Przyciski wracają do kształtu rombu** (oba końce zwężają się do punktu pod 45°:
+  `--d = wysokość / 2`, rant 2 px o stałej grubości prostopadłej do krawędzi,
+  plastry, hairline, poświata) — równoległobok odrzucony.
+
+### Dodano
+- **`HoloStage`** (`holo-stage.tsx`) — warstwa głębi za oknem podglądu w hero:
+  lista klipów to najnowsza klatka, a za nią stoją poprzednie klatki z bufora
+  jako trzy półprzezroczyste płyty o tej samej sylwetce (skos 45° jak zakładka),
+  każda większa, ciemniejsza ibardziej rozmyta (`inset -2.4%` / `-6%` / `-10%`,
+  `blur 0.4 / 1.4 / 2.6 px`, `opacity .8 / .5 / .3`), z delikatnymi liniami
+  wierszy i plastrami miodu w szkle. Pod stosem miękka poświata projektora
+  (`.stage-bloom`) i „linijka" z tykami bufora (`.stage-rule`).
+- Warstwa siedzi pod zakładką (`z-index: 0` vs `1`), jest `aria-hidden` i nie
+  przesuwa layoutu (`.hero-art` dostał `position: relative; isolation: isolate`).
+
 ## [Nie wydano] — równoległobokowe przyciski, szersza zakładka, koniec poziomego przewijania
 
 ### Zmieniono

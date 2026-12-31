@@ -141,11 +141,12 @@ img {
 }
 
 /* ============================================================
-   buttons — hologram parallelograms
+   buttons — hologram rhombi
    ------------------------------------------------------------
-   Every button is a slanted slab: the left and right ends are 45 deg
-   slashes leaning the same way, the body is dark glass with the honeycomb
-   tile, wrapped in a flat lime rim with a blurred halo behind it.
+   Every button is a cut crystal: both ends taper to 45 deg points
+   (the same slice cut as the logo and the hologram tabs), the body is
+   dark glass with the honeycomb tile, wrapped in a flat lime rim with
+   a blurred halo behind it.
 
      .btn        the anchor itself (layout box)
      .btn-glow   blurred halo, behind everything (z -1)
@@ -153,13 +154,14 @@ img {
      .btn-face   glass inset by --rim, honeycomb inside (z 1)
      .btn-text   the label (z 2)
 
-   Geometry: the slant run is d = height (a true 45 deg). The rim is `--rim`
-   thick perpendicular to every edge, so inside the face the slant shrinks by
-   rim * (2 - sqrt(2)) = rim * 0.586 and the box moves in by rim on each side.
+   Geometry: the 45 deg ends run d = height / 2. The rim is `--rim` thick
+   perpendicular to every edge, so the face's points sit at
+   rim * (sqrt(2) - 1) = rim * 0.414 and the flat edges start
+   rim * (2 - sqrt(2)) = rim * 0.586 further in.
    ============================================================ */
 .btn {
   --btn-h: 46px;
-  --d: var(--btn-h); /* 45 deg slant == height */
+  --d: calc(var(--btn-h) / 2);
   --rim: 2px;
   position: relative;
   display: inline-flex;
@@ -191,11 +193,11 @@ img {
   display: block;
   clip-path: polygon(
     var(--d) 0,
-    100% 0,
-    100% calc(100% - var(--d)),
+    calc(100% - var(--d)) 0,
+    100% 50%,
     calc(100% - var(--d)) 100%,
-    0 100%,
-    0 var(--d)
+    var(--d) 100%,
+    0 50%
   );
 }
 
@@ -216,11 +218,11 @@ img {
   background-color: rgb(6, 9, 5);
   clip-path: polygon(
     calc(var(--d) - var(--rim) * 0.586) 0,
-    100% 0,
-    100% calc(100% - var(--d) + var(--rim) * 0.586),
+    calc(100% - var(--d) + var(--rim) * 0.586) 0,
+    100% 50%,
     calc(100% - var(--d) + var(--rim) * 0.586) 100%,
-    0 100%,
-    0 calc(var(--d) - var(--rim) * 0.586)
+    calc(var(--d) - var(--rim) * 0.586) 100%,
+    calc(var(--rim) * 0.414) 50%
   );
 }
 
@@ -248,7 +250,7 @@ img {
 .btn-text {
   position: relative;
   z-index: 2;
-  padding: 0 calc(var(--d) * 0.5 + var(--rim) + 8px);
+  padding: 0 calc(var(--d) + 12px);
   white-space: nowrap;
 }
 
@@ -261,7 +263,7 @@ img {
   background-color: rgb(12, 18, 9);
 }
 
-/* primary: a lit slab — lime face, dark ink */
+/* primary: a lit crystal — lime face, dark ink */
 .btn-primary {
   color: #061003;
 }
@@ -298,7 +300,7 @@ img {
 }
 
 .btn-sm .btn-text {
-  padding: 0 calc(var(--d) * 0.5 + var(--rim) + 5px);
+  padding: 0 calc(var(--d) + 9px);
 }
 
 .btn:focus-visible {
@@ -784,45 +786,125 @@ img {
 /* the hero window is drawn, not a real app: it compacts to whatever width
    the column gives it instead of truncating clip names */
 .hero-art {
+  position: relative;
   container-type: inline-size;
+  isolation: isolate;
 }
 
-/* the hero window lives ON the tab: drop its own window chrome so the
-   tab's 3px rim is the only frame it has */
-/* the window keeps its OWN look (dark gradient, 1px border, 14px radius and
-   the drop shadow) — it just sits INSIDE the hologram tab, so the tab's rim
-   and honeycomb glass show as a band around it. Only the toast is pulled in
-   a little so the tab's clip-path does not cut it off. */
-.holo-shell--fit .app {
-  border-radius: 12px;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 24px 50px -24px rgba(0, 0, 0, 0.95);
+/* the tab must sit above its backdrop */
+.hero-art > .holo-shell {
+  position: relative;
+  z-index: 1;
 }
 
-.holo-shell--fit .app-bar {
-  border-radius: 12px 12px 0 0;
+/* ---- backdrop behind the hero window: the buffer's memory ----------
+   The window is the newest frame; behind it are the frames it still holds
+   in memory — the same 45 deg silhouette, each a step larger and further
+   back, fading. Plus a soft projector bloom. */
+.holo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-/* the toast hangs off the window's bottom-right corner, as in the original
-   mockup — the extra bottom padding below keeps it over empty space instead
-   of the last clip's metadata */
-.holo-shell--fit .app-main {
-  padding-bottom: 34px;
+.stage-bloom {
+  position: absolute;
+  inset: -4% 0 -8% 4%;
+  background: radial-gradient(
+    58% 58% at 48% 52%,
+    rgba(155, 255, 61, 0.18) 0%,
+    rgba(155, 255, 61, 0.06) 46%,
+    transparent 74%
+  );
+  filter: blur(30px);
 }
 
-.holo-shell--fit .app-toast {
-  right: -14px;
-  bottom: -24px;
+/* each echo: a flat lime rim around dark honeycomb glass, the same 45 deg
+   cut as the tab; they grow outward from behind the window */
+.stage-echo {
+  --c: 84px;
+  --r: 2px;
+  position: absolute;
+  background: rgba(178, 255, 110, 0.92);
+  clip-path: polygon(
+    var(--c) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 var(--c)
+  );
 }
 
-.holo-shell--fit .app-head {
-  flex-wrap: wrap;
-  gap: 6px;
+.stage-echo::before {
+  content: "";
+  position: absolute;
+  inset: var(--r);
+  background-color: rgb(7, 11, 6);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 34px,
+      rgba(155, 255, 61, 0.1) 34px 35px
+    ),
+    var(--holo-honey);
+  background-size: 100% 100%, 30px 17.32px;
+  clip-path: polygon(
+    calc(var(--c) - var(--r) * 0.586) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(var(--c) - var(--r) * 0.586)
+  );
+  opacity: 0.9;
 }
 
-.holo-shell--fit .app-key {
-  font-size: 10.5px;
+/* stepping out: each one a little larger and shifted up-left, so it peeks
+   out from behind the tab on the top-left and bottom-right */
+.stage-echo-1 {
+  inset: -2.4% -1.2% -2.6% 1.2%;
+  opacity: 0.8;
+  filter: blur(0.4px);
+}
+
+.stage-echo-2 {
+  inset: -6% -3% -6.4% 3%;
+  opacity: 0.5;
+  filter: blur(1.4px);
+}
+
+.stage-echo-3 {
+  inset: -10% -5% -10.6% 5%;
+  opacity: 0.3;
+  filter: blur(2.6px);
+}
+
+/* a thin measuring rule under the stack — the 30 s buffer */
+.stage-rule {
+  position: absolute;
+  left: 6%;
+  right: 12%;
+  bottom: 6%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(155, 255, 61, 0.3) 16%,
+    rgba(155, 255, 61, 0.3) 78%,
+    transparent 100%
+  );
+}
+
+.stage-rule::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0 auto 0;
+  height: 7px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(155, 255, 61, 0.28) 0 1px,
+    transparent 1px 14px
+  );
 }
 
 /* middle tier: the hero window sits in a wide hologram band, so the mockup
