@@ -2,6 +2,25 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — topbar i hero w języku reszty strony
+
+### Zmieniono
+- **Topbar**: nawigacja to teraz numerowane pozycje w stylu etykiet sekcji
+  (`01 Jak to działa`, `02 Funkcje`, `03 GitHub ↗`) — mono numer w limonce,
+  zwykła etykieta obok, tak jak `.section-label` niżej na stronie.
+- Wersja (`v0.1.0 · WINDOWS`) dostała formę pigułki z zieloną kropką — ten sam
+  język co „Bufor aktywny" w makiecie aplikacji.
+- Pod marką (`.header-inner::before`) jest limonkowy tick 46 × 2 px przy dolnej
+  krawędzi nagłówka, a sam nagłówek ma 66 px wysokości.
+- **Menu mobilne** (`<details class="header-menu">`): poniżej 980 px nawigacja
+  chowa się do rozwijanego panelu z trzema numerowanymi pozycjami.
+- **Hero**: status to teraz etykieta w stylu sekcji (`00 W BUDOWIE · PIERWSZA
+  BETA WKRÓTCE`) zamiast pigułki — czyta się jak początek tej samej numeracji.
+- Stopka hero (`.hero-note`) to rząd chipów z limonkowymi kropkami-separatorami
+  zamiast jednej linii tekstu.
+- W lewym dolnym rogu hero pojawia się pozioma wskazówka „PRZEWIŃ" z animowaną
+  kropką (ukryta poniżej 980 px i przy `prefers-reduced-motion`).
+
 ## [Nie wydano] — romby wróciły, a za oknem w hero jest stos „klatek bufora"
 
 ### Zmieniono
