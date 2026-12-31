@@ -2,6 +2,28 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — równoległobokowe przyciski, szersza zakładka, koniec poziomego przewijania
+
+### Zmieniono
+- **Przyciski: równoległoboki zamiast rombów.** Oba końce to skos 45° w tę samą
+  stronę (`--d = wysokość`), rant `--rim = 2px` o stałej grubości prostopadłej do
+  każdej krawędzi (`--rim·0.586` korekty na skosie), szklane czoło z plastrami,
+  hairline i poświata. Dotyczy nagłówka, hero i CTA.
+- **Zakładka wokół okna w hero jest widerunkowa**: szerszy pas plastrów
+  (`--pad-x: clamp(20px, 2.4vw, 30px)`, `padding: pad + 16px`) i większy skos
+  (`cutMax={130}`) — rant i szkło czytają się jako płyta, nie hairline.
+  Na wąskich kolumnach (<620px) skos jest ograniczany do 36px, żeby przekątna
+  nie nacinała rogu okna (padding jest tam równy z każdej strony).
+- Doszedł pośredni próg kompaktowania mockupu (`@container (max-width: 620px)`),
+  bo szerszy pas zwęża okno: metadane klipów znów mieszczą się w jednej linii.
+
+### Naprawiono
+- **Poziome przesunięcie strony („coś się zepsuło").** `overflow-x: clip` było
+  tylko na `body`, a hologramy celowo wystają za krawędź ekranu — dokument był
+  szerszy od viewportu (1348 → 1429 px), więc dał się przewinąć w bok.
+  Teraz `overflow-x: clip` jest też na `html` i na `main`/`.section`;
+  `document.scrollWidth` == viewport na 390/820/1000/1100/1300/1348/1600 px.
+
 ## [Nie wydano] — okno wraca do swojego tła, zakładka zostaje wokół niego
 
 ### Naprawiono
