@@ -92,7 +92,7 @@ export default function Home() {
               </p>
             </div>
             <div className="hero-art">
-              <HoloFrame side="right" bleed={false} cutMax={72}>
+              <HoloFrame side="right" bleed={false} cutMax={130}>
                 <AppMockup />
               </HoloFrame>
             </div>

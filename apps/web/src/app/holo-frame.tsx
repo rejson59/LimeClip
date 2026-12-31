@@ -59,8 +59,12 @@ export function HoloFrame({
       const w = wrap.getBoundingClientRect().width;
       if (h <= 0 || w <= 0) return;
       // the chamfer must stay a true 45 deg cut: never taller than height,
-      // never wider than 45% of the panel, never more than cutMax
-      const cut = Math.round(Math.min(h, w * 0.45, cutMax));
+      // never wider than 45% of the panel, never more than cutMax.
+      // On narrow columns the tab's content padding is uniform (18px each
+      // side at <=700px), and the diagonal only clears the content when
+      // padding-left + padding-top >= cut: cap it at 36px there.
+      const cap = bleed ? cutMax : w < 620 ? Math.min(cutMax, 36) : cutMax;
+      const cut = Math.round(Math.min(h, w * 0.45, cap));
       // the cut also drives content padding, so ignore 1px jitter to keep
       // the ResizeObserver from oscillating
       if (Math.abs(cut - last) < 2) return;
@@ -80,7 +84,7 @@ export function HoloFrame({
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [cutMax]);
+  }, [cutMax, bleed]);
 
   const style = { "--holo-cut": "120px" } as CSSProperties;
 
