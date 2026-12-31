@@ -4,6 +4,7 @@ import { HONEY_TILE_URI } from "./honeycomb";
 import { AppMockup } from "./app-mockup";
 import { HologramWall } from "./holo-wall";
 import { HoloFrame } from "./holo-frame";
+import { HoloButton } from "./holo-button";
 
 const HOLO_VARS = { "--holo-honey": HONEY_TILE_URI } as CSSProperties;
 
@@ -51,9 +52,9 @@ export default function Home() {
           </nav>
           <div className="header-cta">
             <span className="header-version">v0.1.0 · WINDOWS</span>
-            <a className="btn btn-primary btn-sm" href={DOWNLOAD_URL}>
+            <HoloButton href={DOWNLOAD_URL} primary small>
               Pobierz
-            </a>
+            </HoloButton>
           </div>
         </div>
       </header>
@@ -80,12 +81,10 @@ export default function Home() {
                 że tego nie nagrałem”.
               </p>
               <div className="hero-actions">
-                <a className="btn btn-primary" href={DOWNLOAD_URL}>
+                <HoloButton href={DOWNLOAD_URL} primary>
                   Pobierz na Windows
-                </a>
-                <a className="btn" href={REPO_URL}>
-                  Kod na GitHubie
-                </a>
+                </HoloButton>
+                <HoloButton href={REPO_URL}>Kod na GitHubie</HoloButton>
               </div>
               <p className="hero-note">
                 Darmowe · bez reklam · Windows 10/11 · napisane w Rust · Twój
@@ -93,7 +92,9 @@ export default function Home() {
               </p>
             </div>
             <div className="hero-art">
-              <AppMockup />
+              <HoloFrame side="right" bleed={false} cutMax={72}>
+                <AppMockup />
+              </HoloFrame>
             </div>
           </div>
         </section>
@@ -330,12 +331,10 @@ export default function Home() {
               Zainstaluj. Ustaw raz. <em>Wciśnij swój klawisz.</em>
             </h2>
             <div className="cta-row">
-              <a className="btn btn-primary" href={DOWNLOAD_URL}>
+              <HoloButton href={DOWNLOAD_URL} primary>
                 Pobierz LimeClip
-              </a>
-              <a className="btn" href={REPO_URL}>
-                Zobacz, jak powstaje
-              </a>
+              </HoloButton>
+              <HoloButton href={REPO_URL}>Zobacz, jak powstaje</HoloButton>
             </div>
             <p className="cta-note">
               Pierwsza beta pojawi się w GitHub Releases — obserwuj repozytorium.

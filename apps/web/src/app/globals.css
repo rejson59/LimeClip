@@ -128,55 +128,176 @@ img {
 }
 
 /* ============================================================
-   buttons
+   buttons — hologram lozenges
+   ------------------------------------------------------------
+   Every button is a cut crystal: both ends taper to 45 deg points
+   (the same slice cut as the logo and the hologram tabs), the body is
+   dark glass with the honeycomb tile, wrapped in a flat lime rim with
+   a blurred halo behind it.
+
+     .btn        the anchor itself (layout box)
+     .btn-glow   blurred halo, behind everything (z -1)
+     .btn-rim    flat lime silhouette — the rim (z 0)
+     .btn-face   glass inset by --rim, honeycomb inside (z 1)
+     .btn-text   the label (z 2)
+
+   Geometry: the 45 deg ends run d = height / 2. The rim is `--rim` thick
+   perpendicular to every edge, so the face's points sit at
+   rim * (sqrt(2) - 1) = rim * 0.414 and the flat edges start
+   rim * (2 - sqrt(2)) = rim * 0.586 further in.
    ============================================================ */
 .btn {
+  --btn-h: 46px;
+  --d: calc(var(--btn-h) / 2);
+  --rim: 2px;
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 46px;
-  padding: 0 22px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: transparent;
+  justify-content: center;
+  height: var(--btn-h);
+  isolation: isolate;
   color: var(--text);
-  font: inherit;
   font-weight: 600;
   font-size: 15px;
   letter-spacing: -0.01em;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: color 0.15s ease;
 }
 
-.btn:hover {
-  border-color: rgba(155, 255, 61, 0.55);
-  background: rgba(155, 255, 61, 0.06);
+.btn-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(11px);
+  opacity: 0.7;
+  transition: opacity 0.18s ease;
 }
 
+.btn-glow i,
+.btn-rim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  clip-path: polygon(
+    var(--d) 0,
+    calc(100% - var(--d)) 0,
+    100% 50%,
+    calc(100% - var(--d)) 100%,
+    var(--d) 100%,
+    0 50%
+  );
+}
+
+.btn-glow i {
+  background: rgba(155, 255, 61, 0.62);
+}
+
+.btn-rim {
+  z-index: 0;
+  background: rgb(163, 255, 74);
+}
+
+.btn-face {
+  position: absolute;
+  inset: var(--rim);
+  z-index: 1;
+  overflow: hidden;
+  background-color: rgb(6, 9, 5);
+  clip-path: polygon(
+    calc(var(--d) - var(--rim) * 0.586) 0,
+    calc(100% - var(--d) + var(--rim) * 0.586) 0,
+    100% 50%,
+    calc(100% - var(--d) + var(--rim) * 0.586) 100%,
+    calc(var(--d) - var(--rim) * 0.586) 100%,
+    calc(var(--rim) * 0.414) 50%
+  );
+}
+
+/* honeycomb inside the glass + a faint lime tint under it */
+.btn-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--holo-honey);
+  background-size: 18px 10.4px;
+  background-color: rgba(155, 255, 61, 0.09);
+  opacity: 0.6;
+}
+
+/* thin dark line just inside the rim */
+.btn-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(3, 5, 2, 0.9);
+}
+
+.btn-text {
+  position: relative;
+  z-index: 2;
+  padding: 0 calc(var(--d) + 12px);
+  white-space: nowrap;
+}
+
+.btn:hover .btn-glow,
+.btn:focus-visible .btn-glow {
+  opacity: 0.95;
+}
+
+.btn:hover .btn-face {
+  background-color: rgb(12, 18, 9);
+}
+
+/* primary: a lit crystal — lime face, dark ink */
 .btn-primary {
-  background: var(--lime);
-  border-color: var(--lime);
   color: #061003;
 }
 
-.btn-primary:hover {
-  background: #b2ff5e;
-  border-color: #b2ff5e;
+.btn-primary .btn-rim {
+  background: rgb(206, 255, 146);
+}
+
+.btn-primary .btn-face {
+  background-color: rgb(146, 252, 50);
+}
+
+/* on the lit face the honeycomb is a darker inlay, not a wash */
+.btn-primary .btn-face::before {
+  background-color: transparent;
+  background-image:
+    var(--holo-honey),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 55%);
+  opacity: 0.6;
+  filter: brightness(0.32) saturate(1.4);
+}
+
+.btn-primary .btn-face::after {
+  box-shadow: inset 0 0 0 1px rgba(3, 30, 4, 0.28);
+}
+
+.btn-primary:hover .btn-face {
+  background-color: #b2ff5e;
 }
 
 .btn-sm {
-  height: 36px;
-  padding: 0 14px;
+  --btn-h: 36px;
   font-size: 13.5px;
-  border-radius: 7px;
 }
 
-.btn kbd {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  padding: 2px 6px;
+.btn-sm .btn-text {
+  padding: 0 calc(var(--d) + 9px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
   border-radius: 4px;
-  border: 1px solid currentColor;
-  opacity: 0.65;
+}
+
+.btn:focus-visible .btn-glow {
+  opacity: 1;
 }
 
 /* ============================================================
@@ -384,6 +505,17 @@ img {
 
 .holo-shell--left {
   margin-left: calc(-1 * var(--bleed));
+}
+
+/* `bleed={false}`: the panel stays inside its column (no overhang past the
+   screen edge) — the floating hero window. The halo still spills outside
+   because the wrapper is not clipped. */
+.holo-shell--fit,
+.holo-shell--fit.holo-shell--left,
+.holo-shell--fit.holo-shell--right {
+  width: 100%;
+  margin: 0;
+  --bleed: 0px;
 }
 
 /* ---- hologram light hardware ------------------------------------
@@ -616,6 +748,180 @@ img {
 .holo-wrap--left .holo-content {
   padding-right: max(var(--pad-x), calc(var(--cut) - var(--pad-x) + 8px));
   padding-left: calc(var(--pad-x) + var(--bleed));
+}
+
+/* the hero window: keep it centred inside the tab, with the same room
+   under the 45 deg cut as the feature panels get */
+.holo-shell--fit .holo-content {
+  padding: calc(var(--pad-x) + 6px);
+}
+
+/* the 45 deg cut eats the top-left corner: the content box must satisfy
+   padding-left + padding-top >= cut to clear the diagonal, and no more
+   than that — every extra pixel squeezes the window */
+.holo-shell--fit .holo-wrap--right .holo-content {
+  padding-left: max(var(--pad-x), calc(var(--cut) - var(--pad-x) + 8px));
+  padding-right: calc(var(--pad-x) + 6px);
+}
+
+/* a tighter gutter than the side-bleeding panels (this tab sits in the
+   page column, so it cannot afford a big cut plus wide padding) */
+.holo-shell--fit {
+  --pad-x: clamp(14px, 1.6vw, 20px);
+}
+
+/* the hero window is drawn, not a real app: it compacts to whatever width
+   the column gives it instead of truncating clip names */
+.hero-art {
+  container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+  .holo-shell--fit {
+    --pad-x: 12px;
+  }
+  .holo-shell--fit .app {
+    font-size: 12px;
+  }
+  .holo-shell--fit .app-body {
+    grid-template-columns: 112px 1fr;
+  }
+  .holo-shell--fit .app-side {
+    padding: 8px 8px 8px 9px;
+    gap: 7px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .holo-shell--fit .app-brand {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .holo-shell--fit .app-brand img {
+    width: 18px;
+    height: 18px;
+  }
+  .holo-shell--fit .app-nav {
+    padding: 5px 7px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .holo-shell--fit .app-main {
+    padding: 8px 9px 10px;
+  }
+  .holo-shell--fit .app-head strong {
+    font-size: 13px;
+  }
+  .holo-shell--fit .app-key {
+    display: none;
+  }
+  .holo-shell--fit .app-thumb {
+    width: 46px;
+    height: 30px;
+    font-size: 7px;
+    padding: 3px 4px;
+  }
+  .holo-shell--fit .app-clip-text span {
+    white-space: nowrap;
+  }
+  .holo-shell--fit .app-clip {
+    gap: 6px;
+    padding: 5px 5px 5px 5px;
+  }
+  .holo-shell--fit .app-clip-text strong {
+    font-size: 11.5px;
+  }
+  .holo-shell--fit .app-clip-text span {
+    font-size: 9px;
+  }
+  .holo-shell--fit .app-clip-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+  }
+  .holo-shell--fit .app-rec {
+    font-size: 9.5px;
+    padding: 3px 7px;
+    gap: 5px;
+  }
+  .holo-shell--fit .app-title {
+    font-size: 10px;
+  }
+  .holo-shell--fit .app-dots i {
+    width: 6px;
+    height: 6px;
+  }
+  .holo-shell--fit .app-toast {
+    font-size: 10.5px;
+    padding: 7px 10px;
+    gap: 7px;
+    right: 8px;
+    bottom: 6px;
+  }
+  .holo-shell--fit .app-toast span:last-child {
+    font-size: 9px;
+  }
+  .holo-shell--fit .app-list {
+    gap: 6px;
+    padding-bottom: 42px;
+  }
+}
+
+@container (max-width: 360px) {
+  .holo-shell--fit .app-body {
+    grid-template-columns: 1fr;
+  }
+  .holo-shell--fit .app-side {
+    flex-direction: row;
+    align-items: center;
+    border-right: none;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .holo-shell--fit .app-side nav {
+    flex-direction: row;
+  }
+  .holo-shell--fit .app-side-foot {
+    display: none;
+  }
+}
+
+/* the hero window lives ON the tab: drop its own window chrome so the
+   tab's 3px rim is the only frame it has */
+.holo-shell--fit .app {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.holo-shell--fit .app-bar,
+.holo-shell--fit .app-scan {
+  border-radius: 0;
+}
+
+.holo-shell--fit .app-head {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.holo-shell--fit .app-key {
+  font-size: 10.5px;
+}
+
+/* the toast used to hang off the window; the tab clips, so it sits inside
+   and the list reserves a strip for it instead of running under it */
+.holo-shell--fit .app-toast {
+  right: 12px;
+  bottom: 8px;
+}
+
+.holo-shell--fit .app-list {
+  padding-bottom: 54px;
+}
+
+@media (max-width: 700px) {
+  .holo-shell--fit .holo-wrap--right .holo-content {
+    padding: calc(var(--pad-x) + 6px);
+  }
 }
 
 @media (max-width: 700px) {
