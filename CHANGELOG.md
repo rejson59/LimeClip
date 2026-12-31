@@ -2,6 +2,29 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — okno w hero jako zakładka hologramowa, przyciski-kryształy
+
+### Dodano
+- **Okno podglądu w hero** (`AppMockup`) siedzi teraz w `HoloFrame` — tej samej
+  zakładce hologramowej co panele w sekcji „Funkcje": rant 3 px, skos 45°,
+  plastry miodu, raster i poświata. Wariant `bleed={false}` trzyma ją
+  w kolumnie (nie wylewa się za krawędź ekranu), `cutMax={72}` ogranicza skos.
+  Zdjęta ramka okna (`.app` bez obramowania/zaokrągleń), żeby rant zakładki był
+  jedyną ramką; toast siedzi wewnątrz i lista rezerwuje pod niego pas.
+- **Mockup kompaktuje się do szerokości kontenera** (container queries na
+  `.hero-art`): przy węższej kolumnie zmniejsza sidebar, miniatury, typografię
+  i chowa `Twój klawisz`, zamiast ucinać nazwy klipów („Ace…") — działa
+  identycznie na 1000 px i na mobile.
+- **`HoloButton`** (`holo-button.tsx`) — przyciski-hologramy w kształcie
+  kryształu: oba końce ścięte pod 45° (to samo cięcie co logo i zakładki),
+  rant 2 px o stałej grubości prostopadłej do każdej krawędzi, szklane czoło
+  z plastrami miodu, hairline i poświata. Warianty `.btn-primary` (podświetlony
+  kryształ) i `.btn-sm`; użyte w nagłówku, hero i CTA.
+
+### Zmieniono
+- Domyślny `HoloFrame` dostał props `bleed` i `cutMax`; `--pad-x` zakładki
+  w kolumnie zmniejszony do `clamp(14px, 1.6vw, 20px)`.
+
 ## [Nie wydano] — mocniejsza, równomierna poświata
 
 ### Zmieniono

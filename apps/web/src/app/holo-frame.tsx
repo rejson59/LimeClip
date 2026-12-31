@@ -13,6 +13,10 @@ type Side = "left" | "right";
  *   side="left"   mirrored: straight side = left screen edge,
  *                 45 deg cut on the INNER (right) corner, same "/" slant
  *
+ * `bleed={false}` keeps the panel inside the column (no overhang past the
+ * screen edge) — used for the floating hero window, which sits in the page
+ * layout rather than sliding in from the side.
+ *
  * Structure (outer -> inner):
  *   .holo-shell   layout box + all holo variables, NOT clipped
  *   .holo-glow    static blurred copy of the panel silhouette, behind it
@@ -29,9 +33,13 @@ type Side = "left" | "right";
  */
 export function HoloFrame({
   side = "right",
+  bleed = true,
+  cutMax = 240,
   children,
 }: {
   side?: Side;
+  bleed?: boolean;
+  cutMax?: number;
   children: ReactNode;
 }) {
   const shellRef = useRef<HTMLDivElement>(null);
@@ -50,7 +58,9 @@ export function HoloFrame({
       const h = frame.getBoundingClientRect().height;
       const w = wrap.getBoundingClientRect().width;
       if (h <= 0 || w <= 0) return;
-      const cut = Math.round(Math.min(h, w * 0.45, 240));
+      // the chamfer must stay a true 45 deg cut: never taller than height,
+      // never wider than 45% of the panel, never more than cutMax
+      const cut = Math.round(Math.min(h, w * 0.45, cutMax));
       // the cut also drives content padding, so ignore 1px jitter to keep
       // the ResizeObserver from oscillating
       if (Math.abs(cut - last) < 2) return;
@@ -70,14 +80,14 @@ export function HoloFrame({
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, []);
+  }, [cutMax]);
 
   const style = { "--holo-cut": "120px" } as CSSProperties;
 
   return (
     <div
       ref={shellRef}
-      className={`holo-shell holo-shell--${side}`}
+      className={`holo-shell holo-shell--${side}${bleed ? "" : " holo-shell--fit"}`}
       style={style}
     >
       <span className="holo-glow" aria-hidden="true">
