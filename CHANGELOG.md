@@ -2,6 +2,15 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — treść zawsze nad hologramem
+
+### Naprawiono
+- **`.holo-raster` i `.holo-shine` były nad treścią**: raster miał `z-index: 2`, a `.holo-content` też `2` — przy równym z-indexie wygrywa późniejszy w DOM, więc linie skanowania (`mix-blend-mode: screen`) rysowały się na tekście i diagramach. Tekst wyglądał, jakby był *za* hologramem. Teraz stack w `.holo-frame` jest jawny: `1` = plastry/mgiełka/takty, `2` = raster/skan/połysk, `3` = treść, a `.holo-edge` na `4` (leży tylko w trójkącie cięcia, treść ma tam padding).
+- **`.app-scan` w mockupie** miał ten sam problem (był `absolute` bez z-indexu, a pasek i body nie były pozycjonowane) → `.app-scan` z=0, `.app-bar`/`.app-body` z=1, `.app-toast` z=2.
+- **Czytelność mikro-podpisów w diagramach**: `timeline-event span`, `timeline-buffer span`, `track-name`, `crop-caption` dostały jaśniejszy kolor i delikatny cień (były `--muted` na jasnej siatce).
+- **Ciemna mgiełka pod diagramem** (`.holo-content::before`, z=-1 wewnątrz kontekstu treści): plastry wygaszają się pod treścią, więc podpisy jednoznacznie leżą NA hologramie.
+- Plastry przygaszone pod treścią (maska 0.9 → 0.68 opacity) — tekstura nie konkuruje z diagramem.
+
 ## [Nie wydano] — hologramowa oprawa paneli
 
 ### Dodano
