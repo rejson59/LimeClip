@@ -2,6 +2,18 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — obramówka jednakowa z każdej strony
+
+### Naprawiono
+Rant był już jednym płaskim kolorem, ale **wnętrze** robiło wrażenie, że dół jest mocniejszy:
+- **Poświata (`.holo-glow`) była gradientem** (0.1 u góry → 0.7 u dołu) — teraz płaska `rgba(155,255,61,.36)`, tak samo z każdej strony. To samo dla ściany w hero.
+- **Plastry (`.holo-cells`) miały maskę 0.06→0.96** (dół jasny, góra prawie niewidoczna) — teraz **jednolite `opacity: .3`**. Ściana w hero też (`.holo-wall-pattern`: płaskie `opacity: .4`).
+- **Tint (`.holo-wash`)** — zamiast gradientu od 0 do 0.11 + radialnego blasku w rogu: płaskie `rgba(155,255,61,.05)`.
+- **Wewnętrzne światło ramki (`.holo-frame::after`)** — zamiast `inset 0 -38px 44px` tylko od dołu: równomierne `inset 0 0 22px -6px`.
+- **Usunięte warstwy „tylko dla dołu"**: takty danych (`.holo-ticks`), świetlna krawędź cięcia (`.holo-edge`) z hotspotem w rogu i jej puls (znikała też z powodu z-index nad treścią). Raster skanowania bez maski „jaśniej u dołu".
+
+Teraz rant, poświata i tło są identyczne na każdym boku.
+
 ## [Nie wydano] — rant jak prawdziwe obramowanie
 
 ### Naprawiono
