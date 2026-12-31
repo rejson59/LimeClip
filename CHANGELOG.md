@@ -2,6 +2,12 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — rant hologramu: jednolity kolor
+
+### Naprawiono
+- **Rant był gradientem** (od `rgba(155,255,61,.28)` u góry do pełnej limonki u dołu), dlatego u góry „znikał". Teraz to **jeden, płaski kolor** `rgb(163, 255, 74)` na całym obwodzie — panele i ściana w hero.
+- **Rant na ukośnej krawędzi był cieńszy niż na prostych** (0,7 px w prostopadłej zamiast 1,5 px, bo wcinanie ramki liczyło się wzdłuż osi, nie w poprzek przekątnej). Poprawione: ramka wcina się tak, by rant miał równe 1,5 px **prostopadle** do każdej krawędzi (`cut - 0.88px` w lokalnym układzie ramki).
+
 ## [Nie wydano] — treść zawsze nad hologramem
 
 ### Naprawiono
