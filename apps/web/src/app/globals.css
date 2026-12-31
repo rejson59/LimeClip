@@ -212,16 +212,16 @@ img {
 .holo-wall-glow {
   position: absolute;
   inset: 0;
-  filter: blur(30px);
-  opacity: 0.5;
+  filter: blur(32px);
+  opacity: 0.78;
 }
 
 .holo-wall-glow i {
   position: absolute;
   inset: 0;
   display: block;
-  /* flat halo, same on every side */
-  background: rgba(155, 255, 61, 0.34);
+  /* flat halo, same on every side — as strong as the old bottom edge */
+  background: rgba(155, 255, 61, 0.58);
 }
 
 /* scanlines on the wall, aligned with the feature panels */
@@ -257,7 +257,7 @@ img {
   background-image: var(--holo-honey);
   background-size: var(--holo-tile-size, 30px 17.32px);
   /* flat: the wall's rim reads the same at the top and at the bottom */
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 /* the rim: the wall's own background, gradient faint top -> lime bottom */
@@ -397,16 +397,16 @@ img {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  filter: blur(26px);
-  opacity: 0.55;
+  filter: blur(28px);
+  opacity: 0.82;
 }
 
 .holo-glow i {
   position: absolute;
   inset: 0;
   display: block;
-  /* flat: the halo wraps the rim evenly, top and bottom alike */
-  background: rgba(155, 255, 61, 0.36);
+  /* flat, and as bright as the old bottom-only gradient used to be */
+  background: rgba(155, 255, 61, 0.62);
 }
 
 .holo-shell--right .holo-glow i {
@@ -447,7 +447,7 @@ img {
   inset: 0;
   pointer-events: none;
   z-index: 2; /* under .holo-content (3) */
-  box-shadow: inset 0 0 22px -6px rgba(155, 255, 61, 0.22);
+  box-shadow: inset 0 0 28px -4px rgba(155, 255, 61, 0.44);
 }
 
 /* ---- the panel -------------------------------------------------
@@ -543,7 +543,7 @@ img {
   background-image: var(--holo-honey);
   background-size: var(--holo-tile-size, 30px 17.32px);
   /* even across the whole panel: the rim must read the same on every side */
-  opacity: 0.3;
+  opacity: 0.4;
 }
 
 /* lime wash: the same gradient as the cells, drawn under them */
@@ -551,7 +551,7 @@ img {
   position: absolute;
   inset: 0;
   /* flat tint: no bottom-heavy wash, so the rim reads the same all round */
-  background: rgba(155, 255, 61, 0.05);
+  background: rgba(155, 255, 61, 0.075);
 }
 
 /* slow scan bar inside the glass */
