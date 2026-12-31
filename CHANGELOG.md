@@ -2,6 +2,20 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [Nie wydano] — okno wraca do swojego tła, zakładka zostaje wokół niego
+
+### Naprawiono
+- **Okno podglądu w hero znów ma własne tło i ramkę** (gradient `#0b0f09 → #070a06`,
+  obramowanie 1 px, zaokrąglenie 12 px, cień) — poprzednio zdjąłem je, żeby rant
+  zakładki był jedyną ramką, i wyszło „płasko". Teraz okno **siedzi w zakładce
+  hologramowej**: wokół niego widać rant 3 px i szkło z plastrami (pas ~28 px na
+  1300 px, ~18–20 px na mobile), a ono samo wygląda jak wcześniej.
+- Toast „Klip zapisany" wisi na rogu okna jak w oryginale; `.app-main` ma
+  dodatkowy padding dolny, więc toast nie zasłania metadanych ostatniego klipu.
+- **Poprawiona kolejność reguł**: bloki `@container` stały przed regułami
+  bazowymi `.holo-shell--fit`, więc je nadpisywały (toast wychodził 3 px za
+  ramkę przy 1000 px i na mobile). Przeniesione za reguły bazowe.
+
 ## [Nie wydano] — okno w hero jako zakładka hologramowa, przyciski-kryształy
 
 ### Dodano
