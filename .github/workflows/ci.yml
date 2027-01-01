@@ -5,7 +5,7 @@ name: CI
 #   - manually (workflow_dispatch) after a phase is finished, before merging
 #   - when a pull request targeting main is opened or reopened
 #   - when a pull request gets the "run-ci" label
-# Ordinary commits pushed to a PR branch do NOT re-run CI.
+# Please keep the release workflow separate: `.github/workflows/release.yml`.
 on:
   workflow_dispatch:
   pull_request:
@@ -33,7 +33,7 @@ jobs:
       - name: Typecheck (shared + web + desktop UI)
         run: npm run typecheck
 
-      - name: Unit tests (shared contracts)
+      - name: Unit tests (shared contracts + desktop UI)
         run: npm run test
 
       - name: Build landing page
@@ -45,22 +45,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Tauri plugins 2.x are edition 2024 (MSRV 1.94); Tauri 2.13 needs 1.92; openh264 needs 1.89.
       - uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: "1.94"
           components: clippy
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri -> target
 
+      - name: Install JS dependencies
+        run: npm ci
+
+      # `tauri::generate_context!` embeds `frontendDist` (`apps/desktop/dist`),
+      # so the UI must be built before any cargo command.
+      - name: Build desktop UI
+        run: npm run build --workspace @limeclip/desktop-ui
+
+      # openh264 compiles from source; skip the NASM assembly path so the build
+      # stays hermetic (no external assembler on the runner).
       - name: Clippy (warnings are errors)
         working-directory: apps/desktop/src-tauri
+        env:
+          OPENH264_NO_ASM: "1"
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Rust unit tests
         working-directory: apps/desktop/src-tauri
+        env:
+          OPENH264_NO_ASM: "1"
         run: cargo test
 
       - name: Compile check (desktop app, Tauri API)
         working-directory: apps/desktop/src-tauri
+        env:
+          OPENH264_NO_ASM: "1"
         run: cargo check --all-targets

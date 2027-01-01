@@ -1,0 +1,106 @@
+name: Release
+
+# Builds the Windows installer on every `v*` tag and attaches it to a GitHub
+# Release together with `latest.json` (the manifest the app's built-in
+# updater reads). Can also be dispatched manually.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Windows build · NSIS installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.94"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Typecheck and test shared contracts
+        run: |
+          npm run typecheck
+          npm run test
+
+      # openh264 is compiled from source; skipping the NASM assembly keeps the
+      # build hermetic (no external assembler needed on the runner).
+      - name: Build installer (Tauri + NSIS)
+        env:
+          OPENH264_NO_ASM: "1"
+        run: npm run tauri:build --workspace @limeclip/desktop-ui
+
+      - name: Locate installer
+        id: installer
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path apps/desktop/src-tauri/target/release/bundle/nsis -Filter *.exe |
+            Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $exe) { throw "No NSIS installer was produced" }
+          $hash = (Get-FileHash -Path $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          $name = $exe.Name
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notmatch '^v') { $tag = "v$version" }
+          "path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+          "name=$name" >> $env:GITHUB_OUTPUT
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Installer: $name"
+          Write-Host "SHA-256:   $hash"
+          Write-Host "Version:   $version"
+          Write-Host "Tag:       $tag"
+
+      - name: Write latest.json manifest
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.installer.outputs.tag }}"
+          $name = "${{ steps.installer.outputs.name }}"
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$name"
+          $manifest = @{
+            version = "${{ steps.installer.outputs.version }}"
+            url     = $url
+            sha256  = "${{ steps.installer.outputs.sha256 }}"
+            notes   = "LimeClip ${{ steps.installer.outputs.version }}"
+          } | ConvertTo-Json -Compress
+          Set-Content -Path latest.json -Value $manifest -Encoding utf8
+          Get-Content latest.json
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.installer.outputs.tag }}"
+          NAME="${{ steps.installer.outputs.name }}"
+          INSTALLER_PATH="apps/desktop/src-tauri/target/release/bundle/nsis/$NAME"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$INSTALLER_PATH" latest.json --clobber
+          else
+            gh release create "$TAG" "$INSTALLER_PATH" latest.json \
+              --title "LimeClip ${{ steps.installer.outputs.version }}" \
+              --notes "Automatyczny build z tagu $TAG. Jeden plik instalatora: $NAME" \
+              --generate-notes
+          fi

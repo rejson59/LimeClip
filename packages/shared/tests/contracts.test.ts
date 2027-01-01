@@ -14,6 +14,8 @@ import {
   BITRATE_KBPS_DEFAULT,
   BITRATE_KBPS_MAX,
   BITRATE_KBPS_MIN,
+  HOTKEY_DEFAULT,
+  HOTKEY_MAX_LEN,
   defaultCaptureSettings,
   validateCaptureSettings,
   type CaptureSettings,
@@ -77,6 +79,17 @@ test("capture source and buffer storage are validated", () => {
     CaptureSettings;
   assert.equal(validateCaptureSettings(noSource).ok, false);
   assert.equal(validateCaptureSettings(badStorage).ok, false);
+});
+
+test("the clip hotkey is required and bounded", () => {
+  const base = defaultCaptureSettings(source);
+  assert.equal(base.hotkey, HOTKEY_DEFAULT);
+  const empty = { ...base, hotkey: "  " };
+  assert.equal(validateCaptureSettings(empty).ok, false);
+  const tooLong = { ...base, hotkey: "x".repeat(HOTKEY_MAX_LEN + 1) };
+  assert.equal(validateCaptureSettings(tooLong).ok, false);
+  const custom = { ...base, hotkey: "Ctrl+Shift+F9" };
+  assert.equal(validateCaptureSettings(custom).ok, true);
 });
 
 test("new share link lasts SHARE_LINK_TTL_DAYS", () => {

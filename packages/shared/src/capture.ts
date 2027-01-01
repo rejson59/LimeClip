@@ -18,7 +18,9 @@ export type VideoEncoderKind =
   | "nvenc"
   | "amf"
   | "quicksync"
-  | "cpu-x264";
+  | "cpu-x264"
+  /** Bundled software encoder used by the first public build. */
+  | "openh264";
 
 export type VideoCodec = "h264" | "hevc" | "av1";
 
@@ -41,7 +43,11 @@ export const FPS_DEFAULT = 60;
 
 export const BITRATE_KBPS_MIN = 2_000;
 export const BITRATE_KBPS_MAX = 120_000;
-export const BITRATE_KBPS_DEFAULT = 30_000;
+export const BITRATE_KBPS_DEFAULT = 12_000;
+
+/** Default global hotkey; the user can rebind it in Settings. */
+export const HOTKEY_DEFAULT = "Ctrl+Shift+C";
+export const HOTKEY_MAX_LEN = 64;
 
 /** Maximum size of a clip file that may be uploaded (bytes): 2 GiB. */
 export const CLIP_UPLOAD_MAX_BYTES = 2 * 1024 * 1024 * 1024;
@@ -51,6 +57,8 @@ export const CLIP_UPLOAD_MAX_SECONDS = 600;
 
 export interface CaptureSettings {
   source: CaptureSource;
+  /** Global hotkey that saves a clip, e.g. "Ctrl+Shift+C". */
+  hotkey: string;
   /** Seconds kept in the rolling buffer. */
   bufferSeconds: number;
   /** Seconds saved by one clip hotkey press. */
@@ -90,6 +98,11 @@ export function validateCaptureSettings(
   if (!settings.source || !settings.source.id) {
     errors.push("source: missing capture source");
   }
+  if (typeof settings.hotkey !== "string" || settings.hotkey.trim() === "") {
+    errors.push("hotkey: missing global hotkey");
+  } else if ([...settings.hotkey].length > HOTKEY_MAX_LEN) {
+    errors.push(`hotkey: at most ${HOTKEY_MAX_LEN} characters`);
+  }
   if (!inRange(settings.bufferSeconds, BUFFER_SECONDS_MIN, BUFFER_SECONDS_MAX)) {
     errors.push(
       `bufferSeconds: must be ${BUFFER_SECONDS_MIN}-${BUFFER_SECONDS_MAX}`,
@@ -125,13 +138,14 @@ export function defaultCaptureSettings(
 ): CaptureSettings {
   return {
     source,
+    hotkey: HOTKEY_DEFAULT,
     bufferSeconds: BUFFER_SECONDS_DEFAULT,
     clipSeconds: CLIP_SECONDS_DEFAULT,
     fps: FPS_DEFAULT,
     bitrateKbps: BITRATE_KBPS_DEFAULT,
-    encoder: "nvenc",
+    encoder: "openh264",
     codec: "h264",
-    audioTracks: ["game", "microphone"],
+    audioTracks: [],
     bufferStorage: "ram",
     alwaysRecord: true,
   };

@@ -4,14 +4,16 @@
   "version": "0.1.0",
   "identifier": "app.limeclip.desktop",
   "build": {
-    "frontendDist": "../src",
+    "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
     "beforeDevCommand": "npm run build",
     "beforeBuildCommand": "npm run build"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
+        "label": "main",
         "title": "LimeClip",
         "width": 1040,
         "height": 680,
@@ -21,16 +23,35 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
-    "active": false,
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "LimeClip",
+    "homepage": "https://github.com/rejson59/LimeClip",
+    "shortDescription": "Clip your best plays with a single key.",
+    "longDescription": "LimeClip keeps a rolling buffer of your screen in RAM and writes a clip file the moment you press your hotkey. Lightweight, local-first, no account required.",
+    "category": "Utility",
+    "copyright": "© 2026 LimeClip",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "compression": "lzma",
+        "languages": ["English", "Polish"],
+        "displayLanguageSelector": false
+      }
+    }
   }
 }

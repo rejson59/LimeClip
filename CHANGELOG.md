@@ -2,6 +2,54 @@
 
 Wszystkie istotne zmiany LimeClip są tu dokumentowane (format oparty o Keep a Changelog).
 
+## [0.1.0] — pierwsza działająca wersja: jeden `.exe`, hotkey i auto-update
+
+### Dodano
+- **Rdzeń przechwytywania (Windows, GDI `BitBlt`)** — `capture.rs`: zrzut monitora
+  z oknem w tle do bufora BGRA (top-down DIB), świadomość DPI per-monitor,
+  skalowanie do maks. 1920×1080 (parzyste wymiary pod H.264 4:2:0).
+- **Koder i muxer** — `encode.rs`: OpenH264 0.9 (profil High, level 4.2,
+  `ScreenContentRealTime`, VUI BT.709, GOP ~2 s) → NAL-e z 4-bajtową długością →
+  `mp4` 0.14 (`avc1`, `avcC`). Bufor pierścieniowy `ClipBuffer` ograniczony
+  czasem i twardym limitem 96 MB RAM; wycinek klipu startuje zawsze od keyframe'a.
+- **Pętla nagrywania** — `recorder.rs`: wątek przechwytywania, status dla UI
+  (`bufferedMs`, `bufferedBytes`), zapis MP4 z unikalną nazwą
+  (`LimeClip_RRRR-MM-DD_HH-MM-SS.mp4`), miniatura PNG i rekord `ClipEvidence`.
+- **Globalny klawisz** — `tauri-plugin-global-shortcut`: domyślnie `Ctrl+Shift+C`
+  (nie F8), w pełni przebindowany w Ustawieniach; parser `hotkey.rs` normalizuje
+  zapis (`shift+ctrl+c` → `Ctrl+Shift+C`) i odrzuca sam klawisz bez modyfikatora.
+- **Auto-update bez podpisu** — `update.rs`: WinHTTP (bez dodatkowego stosu TLS)
+  pobiera `latest.json` z GitHub Releases, porównuje wersje (pre-release nigdy
+  nie jest nowszy od wydania), pobiera instalator, weryfikuje SHA-256 i uruchamia
+  NSIS z `/P /UPDATE /R`, po czym aplikacja kończy się i wstaje z nową wersją.
+- **Komendy IPC** — `lib.rs`: `load/save_capture_settings`, `apply_settings`,
+  `recorder_status`, `save_clip`, `list_clips`, `open_clip`,
+  `reveal_clip_in_folder`, `normalize_hotkey`, `check_for_update`,
+  `install_update`; zdarzenia `recorder://status`, `clip://saved`,
+  `hotkey://error`, `update://progress`.
+- **UI** — nowa biblioteka klipów z miniaturami, miernik bufora, przycisk
+  „Zapisz klip”, banner aktualizacji, rekorder hotkeya w Ustawieniach.
+- **Build UI bez bundlera** — `apps/desktop/scripts/build.mjs` usuwa typy
+  TypeScript (`node:module` `stripTypeScriptTypes`) do `dist/*.js` i przepisuje
+  importy `.ts`→`.js`; Tauri podaje `.ts` jako `text/plain`, więc wcześniejszy
+  `<script src="main.ts">` nie miał prawa się wykonać.
+- **Wydanie** — `.github/workflows/release.yml` (tag `v*` lub ręcznie): build
+  Windows, instalator NSIS, `latest.json` z SHA-256, publikacja na GitHub Releases.
+- **Pomiar i pakowanie** — `tauri.conf.json`: `bundle.active: true`,
+  `targets: ["nsis"]`, `withGlobalTauri: true`, CSP z
+  `connect-src ipc: http://ipc.localhost`, instalacja per-user (bez UAC).
+
+### Zmieniono
+- Kontrakty współdzielone (`packages/shared/src/capture.ts`) dostają pole
+  `hotkey` (+ walidacja), koder `openh264` i domyślny bitrate 12 000 kbps.
+- CI buduje UI przed `cargo clippy/test/check` (makro `generate_context!`
+  osadza `frontendDist`) i używa Rusta 1.94 (edycja 2024 w pluginach Tauri).
+
+### Uwagi
+- Instalator nie jest podpisany (brak certyfikatu) — SmartScreen może ostrzec.
+- Bez audio, bez sprzętowych koderów (NVENC/AMF/QuickSync) i bez edytora —
+  to kolejne fazy z `PLAN.md`.
+
 ## [Nie wydano] — topbar i hero w języku reszty strony
 
 ### Zmieniono
