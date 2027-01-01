@@ -74,7 +74,23 @@ jobs:
         working-directory: apps/desktop/src-tauri
         env:
           OPENH264_NO_ASM: "1"
-        run: cargo clippy --all-targets -- -D warnings
+        shell: pwsh
+        run: |
+          # Short format keeps every diagnostic on one line; failures are also
+          # mirrored as ::error:: annotations so they show up in the PR checks
+          # UI and the check-runs API without downloading raw logs.
+          cargo clippy --all-targets --message-format=short -- -D warnings 2>&1 |
+            Tee-Object -FilePath clippy.log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $lines = Get-Content clippy.log |
+              Where-Object { $_ -match 'error(\[|:)' } |
+              Select-Object -First 40
+            foreach ($line in $lines) {
+              Write-Host "::error::$($line -replace '%','%25' -replace "`r",'' -replace "`n",' ')"
+            }
+            exit $code
+          }
 
       - name: Rust unit tests
         working-directory: apps/desktop/src-tauri
