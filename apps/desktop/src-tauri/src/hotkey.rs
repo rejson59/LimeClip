@@ -32,6 +32,22 @@ fn canonical_key(token: &str) -> Option<String> {
     if upper.len() == 1 && upper.as_bytes()[0].is_ascii_alphanumeric() {
         return Some(upper);
     }
+    // Spellings the plugin's own parser accepts: "KEYC", "DIGIT5", "NUM0".
+    if let Some(rest) = upper.strip_prefix("KEY") {
+        if rest.len() == 1 && rest.as_bytes()[0].is_ascii_alphabetic() {
+            return Some(rest.to_string());
+        }
+    }
+    if let Some(rest) = upper.strip_prefix("DIGIT") {
+        if rest.len() == 1 && rest.as_bytes()[0].is_ascii_digit() {
+            return Some(rest.to_string());
+        }
+    }
+    if let Some(rest) = upper.strip_prefix("NUM") {
+        if rest.len() == 1 && rest.as_bytes()[0].is_ascii_digit() {
+            return Some(format!("Num{rest}"));
+        }
+    }
     let mapped = match upper.as_str() {
         "UP" | "ARROWUP" => "Up",
         "DOWN" | "ARROWDOWN" => "Down",

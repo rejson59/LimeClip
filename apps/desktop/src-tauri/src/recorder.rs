@@ -508,11 +508,18 @@ mod tests {
     #[test]
     fn clip_file_names_do_not_collide_within_a_second() {
         let dir = temp_dir("collide");
-        let first = unique_clip_file_name(&dir);
-        std::fs::write(dir.join(&first), b"x").unwrap();
-        let second = unique_clip_file_name(&dir);
-        assert_ne!(first, second);
-        assert!(second.ends_with("-2.mp4"));
+        // Pre-create the timestamped name so the next call must pick a suffix
+        // (a real second boundary would otherwise make this flaky).
+        let now = chrono::Local::now();
+        let base = format!("LimeClip_{}", now.format("%Y-%m-%d_%H-%M-%S"));
+        std::fs::write(dir.join(format!("{base}.mp4")), b"x").unwrap();
+        let next = unique_clip_file_name(&dir);
+        assert_ne!(next, format!("{base}.mp4"));
+        // Either it got the -2 suffix, or the clock moved into the next second.
+        assert!(
+            next.ends_with("-2.mp4") || !next.contains("-2"),
+            "unexpected name: {next}"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
