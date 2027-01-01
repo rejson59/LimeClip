@@ -96,7 +96,21 @@ jobs:
         working-directory: apps/desktop/src-tauri
         env:
           OPENH264_NO_ASM: "1"
-        run: cargo test
+        shell: pwsh
+        run: |
+          # Mirror failures as ::error:: annotations so the failed test name and
+          # assertion show up in the PR checks UI / check-runs API.
+          cargo test 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\cargo-test.log"
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            $lines = Get-Content "$env:RUNNER_TEMP\cargo-test.log" |
+              Where-Object { $_ -match 'FAILED|panicked|^failures:|test result:|error(\[|:)' } |
+              Select-Object -First 40
+            foreach ($line in $lines) {
+              Write-Host "::error::$($line -replace '%','%25' -replace "`r",'' -replace "`n",' ')"
+            }
+            exit $code
+          }
 
       - name: Compile check (desktop app, Tauri API)
         working-directory: apps/desktop/src-tauri
