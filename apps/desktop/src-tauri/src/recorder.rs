@@ -457,7 +457,7 @@ pub fn list_clips(dir: &Path) -> Vec<SavedClipMeta> {
                 .map(|bytes| format!("data:image/png;base64,{}", encode_base64(&bytes))),
         });
     }
-    clips.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
+    clips.sort_by_key(|clip| std::cmp::Reverse(clip.modified_ms));
     clips
 }
 

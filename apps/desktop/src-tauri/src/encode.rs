@@ -309,11 +309,7 @@ impl ClipBuffer {
     }
 
     fn evict(&mut self) {
-        loop {
-            let (Some(front), Some(back)) = (self.samples.front(), self.samples.back()) else {
-                break;
-            };
-            let span = (back.start_ms + u64::from(back.duration_ms)).saturating_sub(front.start_ms);
+        while let Some(span) = self.buffered_span_ms() {
             let too_long = span > self.buffer_ms;
             let too_big = self.total_bytes > BUFFER_MAX_BYTES;
             if !too_long && !too_big {
@@ -323,6 +319,13 @@ impl ClipBuffer {
                 self.total_bytes -= evicted.bytes.len();
             }
         }
+    }
+
+    /// Time span from the oldest to the end of the newest buffered sample.
+    fn buffered_span_ms(&self) -> Option<u64> {
+        let front = self.samples.front()?;
+        let back = self.samples.back()?;
+        Some((back.start_ms + u64::from(back.duration_ms)).saturating_sub(front.start_ms))
     }
 
     /// Picks the tail of the buffer for a clip of `clip_seconds`, starting at
