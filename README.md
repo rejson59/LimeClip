@@ -62,7 +62,7 @@ npm run typecheck    # typy TypeScript (wszystkie pakiety)
 npm run test         # testy jednostkowe
 ```
 
-Aplikacja desktopowa (Windows) — wymaga Rust ≥ 1.94 (Tauri 2 / pluginy, edycja 2024):
+Aplikacja desktopowa (Windows) — wymaga aktualnego Rusta stable (Tauri 2 / pluginy, edycja 2024):
 
 ```bash
 npm run dev:desktop    # Tauri dev (okno aplikacji z hot-reloadem UI)

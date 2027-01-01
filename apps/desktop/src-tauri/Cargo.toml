@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "LimeClip — clip your best plays with a single key"
 authors = ["rejson59"]
 edition = "2021"
-rust-version = "1.94"
 license = "LicenseRef-LimeClip-Source-Available-1.0"
 publish = false
 

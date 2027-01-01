@@ -50,10 +50,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Tauri plugins 2.x are edition 2024 (MSRV 1.94); Tauri 2.13 needs 1.92; openh264 needs 1.89.
+      # Latest stable: the Tauri 2.x plugins are edition 2024 and pull crates
+      # whose MSRV moves faster than a pinned toolchain would follow.
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: "1.94"
           components: clippy
 
       - uses: Swatinem/rust-cache@v2
@@ -80,10 +80,10 @@ jobs:
           # mirrored as ::error:: annotations so they show up in the PR checks
           # UI and the check-runs API without downloading raw logs.
           cargo clippy --all-targets --message-format=short -- -D warnings 2>&1 |
-            Tee-Object -FilePath clippy.log
+            Tee-Object -FilePath "$env:RUNNER_TEMP\clippy.log"
           $code = $LASTEXITCODE
           if ($code -ne 0) {
-            $lines = Get-Content clippy.log |
+            $lines = Get-Content "$env:RUNNER_TEMP\clippy.log" |
               Where-Object { $_ -match 'error(\[|:)' } |
               Select-Object -First 40
             foreach ($line in $lines) {
