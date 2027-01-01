@@ -11,8 +11,11 @@ use crate::settings::HOTKEY_DEFAULT;
 const MAX_LEN: usize = 64;
 
 /// Modifier aliases accepted from users, mapped to the canonical token.
+///
+/// Matching is case-insensitive: people type `ctrl+shift+c`, `Control+Shift+C`
+/// and `CTRL+SHIFT+C` for the same combo.
 fn canonical_modifier(token: &str) -> Option<&'static str> {
-    match token {
+    match token.to_ascii_uppercase().as_str() {
         "CTRL" | "CONTROL" => Some("Ctrl"),
         "SHIFT" => Some("Shift"),
         "ALT" | "OPTION" => Some("Alt"),
