@@ -15,11 +15,23 @@ pub const CLIP_SECONDS_DEFAULT: u32 = 30;
 
 pub const FPS_MIN: u32 = 30;
 pub const FPS_MAX: u32 = 144;
-pub const FPS_DEFAULT: u32 = 60;
+pub const FPS_DEFAULT: u32 = 30;
 
 pub const BITRATE_KBPS_MIN: u32 = 2_000;
 pub const BITRATE_KBPS_MAX: u32 = 120_000;
-pub const BITRATE_KBPS_DEFAULT: u32 = 30_000;
+pub const BITRATE_KBPS_DEFAULT: u32 = 12_000;
+
+/// Default hotkey: fully user-configurable, deliberately not Medal's F8.
+pub const HOTKEY_DEFAULT: &str = "Ctrl+Shift+C";
+pub const HOTKEY_MAX_LEN: usize = 64;
+
+/// Longest capture edge. Bigger monitors are scaled down to keep CPU and RAM
+/// low (the first public build targets 60 fps on integrated graphics).
+pub const CAPTURE_MAX_WIDTH: u32 = 1920;
+pub const CAPTURE_MAX_HEIGHT: u32 = 1080;
+
+/// Hard cap on the rolling frame buffer held in RAM (bytes).
+pub const BUFFER_MAX_BYTES: usize = 96 * 1024 * 1024;
 
 /// Maximum size of a clip file that may be uploaded (bytes): 2 GiB.
 pub const CLIP_UPLOAD_MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
@@ -53,6 +65,9 @@ pub enum VideoEncoderKind {
     QuickSync,
     #[serde(rename = "cpu-x264")]
     CpuX264,
+    /// Bundled software encoder used by the first public build.
+    #[serde(rename = "openh264")]
+    OpenH264,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -78,10 +93,17 @@ pub enum BufferStorage {
     Disk,
 }
 
+fn default_hotkey() -> String {
+    HOTKEY_DEFAULT.to_string()
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CaptureSettings {
     pub source: CaptureSource,
+    /// Global hotkey that saves a clip (e.g. `Ctrl+Shift+C`).
+    #[serde(default = "default_hotkey")]
+    pub hotkey: String,
     pub buffer_seconds: u32,
     pub clip_seconds: u32,
     pub fps: u32,
@@ -98,13 +120,14 @@ impl CaptureSettings {
     pub fn defaults(source: CaptureSource) -> Self {
         Self {
             source,
+            hotkey: default_hotkey(),
             buffer_seconds: BUFFER_SECONDS_DEFAULT,
             clip_seconds: CLIP_SECONDS_DEFAULT,
             fps: FPS_DEFAULT,
             bitrate_kbps: BITRATE_KBPS_DEFAULT,
-            encoder: VideoEncoderKind::Nvenc,
+            encoder: VideoEncoderKind::OpenH264,
             codec: VideoCodec::H264,
-            audio_tracks: vec![AudioTrackKind::Game, AudioTrackKind::Microphone],
+            audio_tracks: Vec::new(),
             buffer_storage: BufferStorage::Ram,
             always_record: true,
         }
@@ -121,12 +144,17 @@ fn in_range(value: u32, min: u32, max: u32) -> bool {
     value >= min && value <= max
 }
 
-/// Validates capture settings against the hard limits. No allocation.
+/// Validates capture settings against the hard limits. No allocation beyond the error list.
 pub fn validate(settings: &CaptureSettings) -> SettingsValidation {
     let mut errors = Vec::new();
 
     if settings.source.id.is_empty() {
         errors.push("source: missing capture source".to_string());
+    }
+    if settings.hotkey.trim().is_empty() {
+        errors.push("hotkey: missing global hotkey".to_string());
+    } else if settings.hotkey.chars().count() > HOTKEY_MAX_LEN {
+        errors.push(format!("hotkey: at most {HOTKEY_MAX_LEN} characters"));
     }
     if !in_range(settings.buffer_seconds, BUFFER_SECONDS_MIN, BUFFER_SECONDS_MAX) {
         errors.push(format!(
@@ -180,6 +208,7 @@ mod tests {
     fn defaults_pass_validation() {
         let settings = CaptureSettings::defaults(source());
         assert!(settings.always_record);
+        assert_eq!(settings.hotkey, HOTKEY_DEFAULT);
         let result = validate(&settings);
         assert!(result.ok, "errors: {:?}", result.errors);
     }
@@ -219,6 +248,18 @@ mod tests {
     }
 
     #[test]
+    fn hotkey_must_be_present() {
+        let mut settings = CaptureSettings::defaults(source());
+        settings.hotkey = "   ".into();
+        let result = validate(&settings);
+        assert!(!result.ok);
+        assert!(result.errors.iter().any(|e| e.starts_with("hotkey:")));
+
+        settings.hotkey = "x".repeat(HOTKEY_MAX_LEN + 1);
+        assert!(!validate(&settings).ok);
+    }
+
+    #[test]
     fn upload_limits_are_hard_caps() {
         assert!(!clip_exceeds_limits(1_000, 30));
         assert!(clip_exceeds_limits(CLIP_UPLOAD_MAX_BYTES + 1, 30));
@@ -231,7 +272,15 @@ mod tests {
         let json = serde_json::to_string(&settings).unwrap();
         assert!(json.contains("\"bufferSeconds\":30"));
         assert!(json.contains("\"alwaysRecord\":true"));
+        assert!(json.contains("\"hotkey\":\"Ctrl+Shift+C\""));
         let back: CaptureSettings = serde_json::from_str(&json).unwrap();
         assert_eq!(back, settings);
+    }
+
+    #[test]
+    fn settings_saved_before_hotkeys_existed_still_load() {
+        let json = r#"{"source":{"kind":"monitor","id":"0","label":"M"},"bufferSeconds":30,"clipSeconds":30,"fps":30,"bitrateKbps":12000,"encoder":"openh264","codec":"h264","audioTracks":[],"bufferStorage":"ram","alwaysRecord":true}"#;
+        let settings: CaptureSettings = serde_json::from_str(json).unwrap();
+        assert_eq!(settings.hotkey, HOTKEY_DEFAULT);
     }
 }

@@ -17,8 +17,17 @@
         <button class="nav-item" data-view="editor" type="button">Edytor</button>
         <button class="nav-item" data-view="settings" type="button">Ustawienia</button>
       </nav>
+
+      <div class="buffer-panel" id="buffer-meter">
+        <div class="buffer-head">
+          <span id="buffer-title">Bufor</span>
+          <span class="buffer-pct" id="buffer-pct"></span>
+        </div>
+        <div class="buffer-track"><div class="buffer-fill" id="buffer-meter-fill"></div></div>
+      </div>
+
       <div class="sidebar-foot">
-        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-dot" id="rec-status-dot" data-running="true" aria-hidden="true"></span>
         <span id="rec-status">Bufor aktywny</span>
       </div>
     </aside>
@@ -27,15 +36,24 @@
       <header class="topbar">
         <h1 id="view-title">Klipy</h1>
         <div class="topbar-actions">
-          <span class="hotkey-hint"><kbd>Twój klawisz</kbd> zapisz klip</span>
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Przełącz motyw">
-            ◐
-          </button>
+          <span class="hotkey-hint"><kbd id="hotkey-hint">Ctrl+Shift+C</kbd> zapisz klip</span>
+          <button id="save-clip" class="primary-btn compact" type="button">Zapisz klip</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Przełącz motyw">◐</button>
         </div>
       </header>
 
+      <div id="update-banner" class="banner" hidden>
+        <span id="update-text"></span>
+        <div class="banner-actions">
+          <button id="update-install" class="primary-btn compact" type="button">
+            Zainstaluj i uruchom ponownie
+          </button>
+          <button id="update-dismiss" class="ghost-btn" type="button">Później</button>
+        </div>
+      </div>
+
       <section id="view-home" class="view">
-        <div class="empty">
+        <div id="clips-empty" class="empty">
           <img src="./logo.png" alt="" width="120" height="120" />
           <h2>Jeszcze nie ma klipów</h2>
           <p>
@@ -43,6 +61,7 @@
             w Ustawieniach) — pierwszy klip pojawi się tutaj.
           </p>
         </div>
+        <div id="clips-grid" class="clip-grid" hidden></div>
       </section>
 
       <section id="view-editor" class="view" hidden>
@@ -55,6 +74,21 @@
       <section id="view-settings" class="view" hidden>
         <form id="settings-form" class="settings" novalidate>
           <label class="field">
+            <span>Klawisz zapisu klipu</span>
+            <input
+              id="hotkey"
+              name="hotkey"
+              type="text"
+              value="Ctrl+Shift+C"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="hotkey-help"
+            />
+            <small id="hotkey-help" class="field-help">
+              Kliknij i wciśnij kombinację (np. Ctrl+Shift+C). Esc anuluje.
+            </small>
+          </label>
+          <label class="field">
             <span>Długość bufora (s)</span>
             <input id="bufferSeconds" name="bufferSeconds" type="number" min="15" max="600" value="30" />
           </label>
@@ -64,11 +98,11 @@
           </label>
           <label class="field">
             <span>Klatki na sekundę</span>
-            <input id="fps" name="fps" type="number" min="30" max="144" step="1" value="60" />
+            <input id="fps" name="fps" type="number" min="30" max="144" step="1" value="30" />
           </label>
           <label class="field">
             <span>Bitrate (kbps)</span>
-            <input id="bitrateKbps" name="bitrateKbps" type="number" min="2000" max="120000" step="1000" value="30000" />
+            <input id="bitrateKbps" name="bitrateKbps" type="number" min="2000" max="120000" step="1000" value="12000" />
           </label>
           <label class="field">
             <span>Bufor</span>
@@ -82,11 +116,17 @@
             <span>Zawsze nagrywaj w tle</span>
           </label>
           <p id="settings-error" class="form-error" role="alert"></p>
-          <button class="primary-btn" type="submit">Zapisz ustawienia</button>
+          <p id="settings-status" class="form-status" role="status"></p>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit">Zapisz ustawienia</button>
+            <button id="stop-recording" class="ghost-btn" type="button">Zatrzymaj bufor</button>
+          </div>
         </form>
       </section>
     </main>
 
-    <script type="module" src="./main.ts"></script>
+    <div id="toast" class="toast" role="status"></div>
+
+    <script type="module" src="./main.js"></script>
   </body>
 </html>

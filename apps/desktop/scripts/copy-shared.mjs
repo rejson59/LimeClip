@@ -1,5 +1,5 @@
-// Copies the shared contract module into the static UI folder before serving.
-// The UI is plain static files (no bundler) — Tauri loads `src/` directly.
+// Copies the shared contract module into the static UI folder for dev serving.
+// Kept as a separate step so `npm run dev` works before `npm run build` runs.
 import { cpSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
