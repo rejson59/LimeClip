@@ -345,6 +345,8 @@ pub fn run() {
                     if event.state() != tauri_plugin_global_shortcut::ShortcutState::Pressed {
                         return;
                     }
+                    // `state::<AppState>()` borrows from the `AppHandle` value, so
+                    // the handle must outlive the guard (`app` is already a `&`).
                     let state = app.state::<AppState>();
                     on_hotkey(app, &state);
                 })
@@ -392,21 +394,20 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
-                let state = window.app_handle().state::<AppState>();
+                // Bind the handle first: the state guard borrows from it.
+                let handle = window.app_handle().clone();
+                let state = handle.state::<AppState>();
                 if state.shutting_down.swap(true, Ordering::SeqCst) {
                     return;
                 }
                 // Release the capture thread and the bound hotkey on exit so
                 // the next launch can bind the same key immediately.
                 state.recorder.stop();
-                if let Ok(slot) = state.registered.lock() {
-                    if let Some(current) = slot.as_deref() {
-                        if let Ok(shortcut) =
-                            current.parse::<tauri_plugin_global_shortcut::Shortcut>()
-                        {
-                            use tauri_plugin_global_shortcut::GlobalShortcutExt;
-                            let _ = window.app_handle().global_shortcut().unregister(shortcut);
-                        }
+                let registered = state.registered.lock().ok().and_then(|s| s.clone());
+                if let Some(current) = registered {
+                    if let Ok(shortcut) = current.parse::<tauri_plugin_global_shortcut::Shortcut>() {
+                        use tauri_plugin_global_shortcut::GlobalShortcutExt;
+                        let _ = handle.global_shortcut().unregister(shortcut);
                     }
                 }
             }
